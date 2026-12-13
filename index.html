@@ -995,12 +995,40 @@
             font-size: 1.5rem;
             color: #e5b832;
             cursor: pointer;
+            line-height: 1;
+            z-index: 5;
+        }
+
+        .fullscreen-photo-close-x {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(20, 20, 20, 0.92);
+            border: 1.5px solid #e5b832;
+            color: #f5d365;
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+        }
+
+        .fullscreen-photo-close-x:hover {
+            background: #e5b832;
+            color: #111;
         }
 
         .modal-content h2 {
             font-size: 1.08rem;
             margin-bottom: 12px;
             padding-bottom: 8px;
+            padding-right: 32px;
             border-bottom: 1px solid rgba(212, 175, 55, 0.35);
             color: #fff;
         }
@@ -1092,7 +1120,7 @@
 
         .saved-client-log-card:hover {
             border-color: #e5b832;
-            background: rgba(212, 175, 55, 0.16);
+            background: rgba(229, 184, 50, 0.16);
         }
 
         .saved-client-avatar {
@@ -1480,6 +1508,57 @@
             background: rgba(212, 175, 55, 0.16);
         }
 
+        /* Guia interativo de primeiro acesso */
+        .onboarding-guide-card {
+            background: linear-gradient(160deg, rgba(34, 29, 14, 0.96), rgba(20, 20, 20, 0.98));
+            border: 1.5px solid #e5b832;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .onboarding-target-pointer {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(229, 184, 50, 0.18);
+            border: 1px dashed #e5b832;
+            color: #ffe28a;
+            border-radius: 10px;
+            padding: 7px 10px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            margin: 8px 0;
+            width: 100%;
+        }
+
+        .onboarding-details-list {
+            margin: 6px 0 10px 16px;
+            font-size: 0.73rem;
+            color: #e8e8e8;
+            line-height: 1.45;
+        }
+
+        .onboarding-step-dots {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin: 8px 0 4px;
+        }
+
+        .onboarding-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .onboarding-dot.active {
+            background: #e5b832;
+            width: 20px;
+            border-radius: 999px;
+        }
+
         .toast {
             position: fixed;
             bottom: 18px;
@@ -1717,7 +1796,7 @@
                 <button type="button" class="btn-gold" onclick="loginPartnerWithCredentials()">Entrar no Meu Painel</button>
             </div>
 
-            <div class="entry-card-glass">
+            <div class="entry-card-glass" id="partnerRegisterSectionBox">
                 <div class="admin-section-title">
                     <span>➕ Cadastrar Minha Barbearia &amp; Escolher Fundo</span>
                     <button type="button" class="btn-mini-edit" onclick="openBigBackgroundStage('register')">🔍 Tela Grande</button>
@@ -1763,6 +1842,27 @@
                 </div>
                 <button type="button" class="btn-gold" onclick="registerNewPartnerBarber()">Cadastrar Barbearia e Gerar Meu Link</button>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL GUIA DE PRIMEIRO ACESSO (PASSO A PASSO PARA CADASTRAR BARBEARIA) -->
+    <div class="modal" id="firstAccessGuideModal" role="dialog" aria-modal="true" aria-labelledby="firstAccessGuideTitle">
+        <div class="modal-content">
+            <button type="button" class="fullscreen-photo-close-x" onclick="dismissFirstAccessGuide()" aria-label="Fechar guia">✕</button>
+            <h2 id="firstAccessGuideTitle">🧭 Guia de Primeiro Acesso</h2>
+            <div style="font-size:0.74rem; color:#ccc; margin-bottom:8px;">
+                Passo <strong id="guideStepCounter" style="color:#f5d365;">1 de 4</strong> — Veja onde clicar para cadastrar sua barbearia com segurança.
+            </div>
+            <div class="onboarding-guide-card" id="firstAccessGuideBody"></div>
+            <div class="onboarding-step-dots" id="firstAccessGuideDots"></div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <button type="button" class="btn-dark" id="guidePrevBtn" onclick="prevFirstAccessGuideStep()" style="margin-top:0;">← Anterior</button>
+                <button type="button" class="btn-gold" id="guideNextBtn" onclick="nextFirstAccessGuideStep()" style="margin-top:0;">Próximo →</button>
+            </div>
+            <button type="button" class="btn-mini-ok" style="width:100%; margin-top:8px; padding:8px;" onclick="goToShopRegistrationFromGuide()">
+                ➕ Ir Agora para Cadastrar Minha Barbearia
+            </button>
+            <button type="button" class="btn-dark" onclick="dismissFirstAccessGuide()">Não mostrar novamente</button>
         </div>
     </div>
 
@@ -1824,7 +1924,7 @@
                 <input type="file" id="lastCutCameraInput" accept="image/*" capture="environment" onchange="handleLastCutPhotoSelected(event)">
             </div>
 
-            <img id="lastCutPhotoPreview" src="" alt="Prévia do último corte" style="display:none; width:100%; max-height:190px; object-fit:cover; border-radius:12px; border:1.5px solid #e5b832; margin-bottom:10px;">
+            <img id="lastCutPhotoPreview" src="" alt="Prévia do último corte" style="display:none; width:100%; max-height:190px; object-fit:cover; border-radius:12px; border:1.5px solid #e5b832; margin-bottom:10px; cursor:pointer;" onclick="openSinglePhotoZoom(this.src, document.getElementById('lastCutTitleInput').value || 'Último Corte')">
 
             <button type="button" class="btn-gold" onclick="saveLastCutToBarberAndCharge()">
                 💾 Salvar Foto na Lista de Cortes &amp; Cobrar
@@ -1876,7 +1976,7 @@
                     <input type="tel" id="clientProfilePhoneInput" placeholder="(11) 99999-9999">
                 </div>
                 <div class="barber-photo-editor" style="margin-bottom:8px;">
-                    <img id="clientProfilePhotoPreview" src="icon-192.png" alt="Minha foto" style="border-radius:50%;">
+                    <img id="clientProfilePhotoPreview" src="icon-192.png" alt="Minha foto" style="border-radius:50%; cursor:pointer;" onclick="openSinglePhotoZoom(this.src, 'Minha Foto')">
                     <div style="flex:1;">
                         <label for="clientProfilePhotoInput">Minha Foto (opcional)</label>
                         <input type="file" id="clientProfilePhotoInput" accept="image/*" capture="user" onchange="handleClientProfilePhotoUpload(event)">
@@ -1895,7 +1995,7 @@
                         </div>
                     </div>
                     <div style="display:flex; gap:5px;">
-                        <button type="button" class="btn-mini-ok" onclick="toggleClientPhotosVideosPanel()">🎬 Vídeos</button>
+                        <button type="button" class="btn-mini-ok" onclick="toggleClientPhotosVideosPanel()">🎬 Vídeos (até 10s)</button>
                         <button type="button" class="btn-mini-edit" onclick="toggleEditMyClientProfile()">✏️ Editar</button>
                     </div>
                 </div>
@@ -1965,22 +2065,22 @@
         </div>
     </div>
 
-    <!-- MODAL AMPLIAÇÃO MÁXIMA DE UMA FOTO INDIVIDUAL -->
-    <div class="modal" id="singlePhotoZoomModal">
+    <!-- MODAL AMPLIAÇÃO MÁXIMA DE UMA FOTO INDIVIDUAL (COM X NO CANTO SUPERIOR DIREITO) -->
+    <div class="modal" id="singlePhotoZoomModal" onclick="handleZoomBackdropClick(event)">
         <div class="modal-content" style="max-width:480px; text-align:center;">
-            <span class="close-btn" onclick="closeModal('singlePhotoZoomModal')">&times;</span>
+            <button type="button" class="fullscreen-photo-close-x" onclick="closeModal('singlePhotoZoomModal')" title="Fechar tela grande" aria-label="Fechar tela grande">✕</button>
             <h2 id="singlePhotoZoomTitle">🔍 Foto Ampliada</h2>
             <img id="singlePhotoZoomImg" src="" alt="Foto ampliada" style="width:100%; max-height:66vh; object-fit:contain; border-radius:14px; border:1.5px solid #e5b832; background:#0d0d0d; margin:6px 0 10px;">
             <button type="button" class="btn-gold" id="zoomPickAsCutBtn" onclick="pickZoomedPhotoAsCut()">✂️ Quero esse corte e agendar</button>
-            <button type="button" class="btn-dark" onclick="closeModal('singlePhotoZoomModal')">Fechar</button>
+            <button type="button" class="btn-dark" onclick="closeModal('singlePhotoZoomModal')">← Voltar</button>
         </div>
     </div>
 
-    <!-- MODAL DETALHE DO CORTE (4 FOTOS + MINI PASTA COM MINI VÍDEO NO MEIO) -->
+    <!-- MODAL DETALHE DO CORTE (4 FOTOS + MINI PASTA COM VÍDEO ATÉ 10s NO MEIO) -->
     <div class="modal" id="fourPhotosViewerModal">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal('fourPhotosViewerModal')">&times;</span>
-            <h2 id="fourPhotosTitle">📸 4 Fotos + Mini Vídeo</h2>
+            <h2 id="fourPhotosTitle">📸 4 Fotos + Vídeo (até 10s)</h2>
             <div id="fourPhotosMeta" style="font-size:0.78rem; color:#ccc; margin-bottom:8px;"></div>
             <div id="fourPhotosClusterContainer"></div>
             <button type="button" class="btn-gold" id="fourPhotosUseBtn">✂️ Quero esse corte e agendar</button>
@@ -2154,7 +2254,7 @@
             <div class="form-group">
                 <label>Foto de Perfil no Carrossel</label>
                 <div class="barber-photo-editor" id="barberCarouselUploadBox">
-                    <img id="barberAreaPhotoPreview" src="icon-192.png" alt="Foto do barbeiro" onclick="openSinglePhotoZoom(this.src, 'Foto do Carrossel')">
+                    <img id="barberAreaPhotoPreview" src="icon-192.png" alt="Foto do barbeiro" style="cursor:pointer;" onclick="openSinglePhotoZoom(this.src, 'Foto do Carrossel')">
                     <div style="flex:1;">
                         <input type="file" id="barberProfilePhotoInput" accept="image/*" onchange="handleBarberProfilePhotoUpload(event)">
                         <small style="display:block; color:#bbb; font-size:0.68rem; margin-top:4px;">
@@ -2184,7 +2284,7 @@
                     <input type="file" id="finishCutPhotosInput" accept="image/*" capture="environment" multiple onchange="handleFinishCutPhotosUpload(event)">
                 </div>
                 <div class="form-group">
-                    <label for="finishCutVideoInput">Mini vídeo dentro da pasta do meio (câmera ou galeria)</label>
+                    <label for="finishCutVideoInput">Vídeo de até 10s dentro da pasta do meio (câmera ou galeria)</label>
                     <input type="file" id="finishCutVideoInput" accept="video/*" capture="environment" onchange="handleFinishCutVideoUpload(event)">
                 </div>
                 <div id="finishCutClusterPreview"></div>
@@ -2213,7 +2313,7 @@
                     <input type="file" id="newBarberCutPhotosInput" accept="image/*" multiple onchange="handleNewBarberCutPhotosUpload(event)">
                 </div>
                 <div class="form-group">
-                    <label for="newBarberCutVideoInput">Mini vídeo dentro da pasta do meio (opcional)</label>
+                    <label for="newBarberCutVideoInput">Vídeo de até 10s dentro da pasta do meio (opcional)</label>
                     <input type="file" id="newBarberCutVideoInput" accept="video/*" onchange="handleNewBarberCutVideoUpload(event)">
                 </div>
                 <div id="newBarberCutClusterPreview"></div>
@@ -2340,7 +2440,7 @@
                 <div class="form-group">
                     <input type="file" id="cutPhotoCameraInput" accept="image/*" capture="environment" onchange="previewNewCutPhoto(event)">
                 </div>
-                <img id="newCutPhotoPreview" src="" alt="Foto do corte" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:10px; margin-bottom:8px;">
+                <img id="newCutPhotoPreview" src="" alt="Foto do corte" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:10px; margin-bottom:8px; cursor:pointer;" onclick="openSinglePhotoZoom(this.src, 'Foto do Corte')">
                 <button type="button" class="btn-gold" onclick="saveCutPhotoToClient()">📸 Salvar Foto no Histórico</button>
                 <button type="button" class="btn-dark" onclick="finishAndGoHome()">Não, voltar à tela inicial</button>
             </div>
@@ -2418,7 +2518,7 @@
                 <input type="text" id="adminEditClientPhone">
             </div>
             <div class="barber-photo-editor">
-                <img id="adminEditClientPhotoPreview" src="icon-192.png" alt="Foto do cliente" style="border-radius:50%;">
+                <img id="adminEditClientPhotoPreview" src="icon-192.png" alt="Foto do cliente" style="border-radius:50%; cursor:pointer;" onclick="openSinglePhotoZoom(this.src, 'Foto do Cliente')">
                 <div style="flex:1;">
                     <label for="adminEditClientPhotoInput">Nova Foto do Cliente</label>
                     <input type="file" id="adminEditClientPhotoInput" accept="image/*" onchange="handleAdminEditClientPhoto(event)">
@@ -2458,7 +2558,7 @@
                 <input type="text" id="adminEditBarberPix">
             </div>
             <div class="barber-photo-editor">
-                <img id="adminEditBarberPhotoPreview" src="icon-192.png" alt="Foto do barbeiro">
+                <img id="adminEditBarberPhotoPreview" src="icon-192.png" alt="Foto do barbeiro" style="cursor:pointer;" onclick="openSinglePhotoZoom(this.src, 'Foto do Barbeiro')">
                 <div style="flex:1;">
                     <label for="adminEditBarberPhotoInput">Nova Foto do Barbeiro</label>
                     <input type="file" id="adminEditBarberPhotoInput" accept="image/*" onchange="handleAdminEditBarberPhoto(event)">
@@ -2481,14 +2581,16 @@
     <div class="toast" id="toastMessage"></div>
 
     <footer id="appFooterText">
-        © 2026 Barbearia - Todos os direitos reservados. • <a href="Privacidade.html">Privacidade</a>
+        © 2026 Barbearia - Todos os direitos reservados. • <a href="Privacidade.html">Privacidade</a> • <a href="#" onclick="event.preventDefault(); openFirstAccessGuide(true);">Guia de Cadastro</a>
     </footer>
 
     <script>
         const ADMIN_PASSWORD = "6763";
         const BARBER_DEFAULT_PASSWORD = "1234";
         const MAX_VIDEO_BYTES = 2600000;
+        const MAX_VIDEO_DURATION_SEC = 10;
         const STORAGE_KEY = "barbearia_barbeiro_main_v1";
+        const FIRST_ACCESS_GUIDE_SEEN_KEY = "barbearia_first_access_guide_seen_v1";
 
         const BARBERSHOP_BG_PRESETS = [
             {
@@ -2540,6 +2642,45 @@
                 url: "https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=1350&q=80"
             }
         ].slice(0, 8);
+
+        const FIRST_ACCESS_GUIDE_STEPS = [
+            {
+                badge: "Passo 1 • Onde clicar para começar",
+                title: "Toque em '🔑 Entrar / Cadastrar' no topo",
+                pointer: "👆 Clique no botão '🔑 Entrar / Cadastrar' no canto superior esquerdo.",
+                bullets: [
+                    "Abre a tela exclusiva do barbeiro para criar uma nova barbearia ou entrar em uma já cadastrada.",
+                    "Se já tiver cadastro, você pode digitar 3 letras do nome para localizar rápido."
+                ]
+            },
+            {
+                badge: "Passo 2 • Nome da barbearia e visual",
+                title: "Preencha o Nome da Barbearia e escolha o Fundo",
+                pointer: "👆 No bloco 'Cadastrar Minha Barbearia & Escolher Fundo', digite o nome e toque em um fundo ou em '🔍 Tela Grande'.",
+                bullets: [
+                    "O nome da barbearia gera automaticamente o link exclusivo para seus clientes.",
+                    "Use '🔍 Tela Grande' para testar as 8 opções de fundo em tela cheia e toque em '✓ Aplicar'."
+                ]
+            },
+            {
+                badge: "Passo 3 • Dados de acesso e WhatsApp",
+                title: "Informe Seu Nome, WhatsApp, Senha Curta e Pix",
+                pointer: "👆 Preencha 'Seu Nome', 'Seu WhatsApp', 'Crie Sua Senha Curta' e, se quiser, sua 'Chave Pix'.",
+                bullets: [
+                    "Seu WhatsApp recebe avisos de agendamentos e lembretes de 1 dia antes.",
+                    "A senha curta facilita entrar no seu painel sempre que precisar."
+                ]
+            },
+            {
+                badge: "Passo 4 • Finalizar, GPS e divulgar o link",
+                title: "Conclua o cadastro e fixe Endereço, GPS e Fotos/Vídeos (até 10s)",
+                pointer: "👆 Clique em 'Cadastrar Barbearia e Gerar Meu Link' e depois ajuste Endereço, GPS e Galeria na '✂️ Área do Barbeiro'.",
+                bullets: [
+                    "Fixe seu GPS e endereço para aparecer corretamente em km e rotas no Waze e Google Maps.",
+                    "Envie o 'Link do Cliente' pelo WhatsApp e publique fotos + vídeos de até 10 segundos."
+                ]
+            }
+        ];
 
         const firebaseConfig = {
             databaseURL: "https://barbearia-tribo-001-default-rtdb.firebaseio.com"
@@ -2669,9 +2810,124 @@
         let bigStageContext = "barber";
         let bigStageDraftBgId = BARBERSHOP_BG_PRESETS[3].id;
         let isResettingSystem = false;
+        let guideStepIndex = 0;
 
         let clientLeafletMap = null;
         let clientMapMarkersLayer = null;
+
+        /* ==================== GUIA DE PRIMEIRO ACESSO ==================== */
+        function hasSeenFirstAccessGuide() {
+            try {
+                return localStorage.getItem(FIRST_ACCESS_GUIDE_SEEN_KEY) === "1";
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function markFirstAccessGuideSeen() {
+            try {
+                localStorage.setItem(FIRST_ACCESS_GUIDE_SEEN_KEY, "1");
+            } catch (e) {}
+        }
+
+        function openFirstAccessGuide(forceOpen = false) {
+            if (state.sharedClientLinkActive && !forceOpen) return;
+            if (!forceOpen && hasSeenFirstAccessGuide()) return;
+            guideStepIndex = 0;
+            renderFirstAccessGuideStep();
+            document.getElementById("firstAccessGuideModal").style.display = "flex";
+        }
+
+        function renderFirstAccessGuideStep() {
+            const total = FIRST_ACCESS_GUIDE_STEPS.length;
+            const idx = Math.max(0, Math.min(total - 1, guideStepIndex));
+            const step = FIRST_ACCESS_GUIDE_STEPS[idx];
+
+            const counterEl = document.getElementById("guideStepCounter");
+            const bodyEl = document.getElementById("firstAccessGuideBody");
+            const dotsEl = document.getElementById("firstAccessGuideDots");
+            const prevBtn = document.getElementById("guidePrevBtn");
+            const nextBtn = document.getElementById("guideNextBtn");
+
+            if (counterEl) counterEl.textContent = `${idx + 1} de ${total}`;
+            if (bodyEl) {
+                bodyEl.innerHTML = `
+                    <span class="bg-big-badge" style="display:inline-block; margin-bottom:6px;">${step.badge}</span>
+                    <div style="font-size:0.88rem; font-weight:700; color:#f5d365; margin-bottom:4px;">${step.title}</div>
+                    <div class="onboarding-target-pointer">${step.pointer}</div>
+                    <ul class="onboarding-details-list">
+                        ${step.bullets.map(b => `<li>${b}</li>`).join("")}
+                    </ul>
+                `;
+            }
+            if (dotsEl) {
+                dotsEl.innerHTML = FIRST_ACCESS_GUIDE_STEPS.map((_, dIdx) =>
+                    `<span class="onboarding-dot ${dIdx === idx ? "active" : ""}"></span>`
+                ).join("");
+            }
+            if (prevBtn) prevBtn.disabled = idx === 0;
+            if (nextBtn) nextBtn.textContent = idx === total - 1 ? "Concluir ✓" : "Próximo →";
+        }
+
+        function prevFirstAccessGuideStep() {
+            if (guideStepIndex > 0) {
+                guideStepIndex -= 1;
+                renderFirstAccessGuideStep();
+            }
+        }
+
+        function nextFirstAccessGuideStep() {
+            if (guideStepIndex < FIRST_ACCESS_GUIDE_STEPS.length - 1) {
+                guideStepIndex += 1;
+                renderFirstAccessGuideStep();
+            } else {
+                dismissFirstAccessGuide();
+            }
+        }
+
+        function dismissFirstAccessGuide() {
+            markFirstAccessGuideSeen();
+            closeModal("firstAccessGuideModal");
+        }
+
+        function goToShopRegistrationFromGuide() {
+            markFirstAccessGuideSeen();
+            closeModal("firstAccessGuideModal");
+            openPartnerLoginScreen();
+            setTimeout(() => {
+                const regBox = document.getElementById("partnerRegisterSectionBox");
+                const shopInput = document.getElementById("newPartnerShopNameInput");
+                if (regBox) regBox.scrollIntoView({ behavior: "smooth", block: "start" });
+                if (shopInput) shopInput.focus();
+            }, 120);
+        }
+
+        /* ==================== REPRODUÇÃO DE VÍDEO LIMITADA A ATÉ 10 SEGUNDOS ==================== */
+        function attachTenSecondVideoCap(videoEl) {
+            if (!videoEl || videoEl.dataset.cap10sBound === "1") return;
+            videoEl.dataset.cap10sBound = "1";
+
+            videoEl.addEventListener("timeupdate", () => {
+                if (videoEl.currentTime >= MAX_VIDEO_DURATION_SEC) {
+                    if (videoEl.loop) {
+                        videoEl.currentTime = 0;
+                    } else {
+                        videoEl.pause();
+                        videoEl.currentTime = MAX_VIDEO_DURATION_SEC;
+                    }
+                }
+            });
+
+            videoEl.addEventListener("play", () => {
+                if (videoEl.currentTime >= MAX_VIDEO_DURATION_SEC) {
+                    videoEl.currentTime = 0;
+                }
+            });
+        }
+
+        function bindAllTenSecondVideos() {
+            document.querySelectorAll("video").forEach(v => attachTenSecondVideoCap(v));
+        }
 
         /* ==================== GEOLOCALIZAÇÃO, DISTÂNCIA EM KM & ROTAS ==================== */
         function computeDistanceKm(lat1, lng1, lat2, lng2) {
@@ -3390,7 +3646,7 @@
             if (mainTitleEl) mainTitleEl.innerHTML = titleHtml;
             if (mainLeadEl) mainLeadEl.textContent = leadText;
             if (footerEl) {
-                footerEl.innerHTML = `© 2026 ${shopName} - Todos os direitos reservados. • <a href="Privacidade.html">Privacidade</a>`;
+                footerEl.innerHTML = `© 2026 ${shopName} - Todos os direitos reservados. • <a href="Privacidade.html">Privacidade</a> • <a href="#" onclick="event.preventDefault(); openFirstAccessGuide(true);">Guia de Cadastro</a>`;
             }
             document.title = shopName;
 
@@ -3843,7 +4099,7 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (e) {
-                notify("Espaço local cheio: use um mini vídeo mais curto.");
+                notify("Espaço local cheio: use um vídeo de até 10 segundos mais leve.");
             }
         }
 
@@ -4048,6 +4304,12 @@
             }
         }
 
+        function handleZoomBackdropClick(event) {
+            if (event.target && event.target.id === "singlePhotoZoomModal") {
+                closeModal("singlePhotoZoomModal");
+            }
+        }
+
         function openSinglePhotoZoom(src, title = "Foto Ampliada", cutLabel = "", barberId = "") {
             if (!src) return;
             if (barberId) {
@@ -4192,6 +4454,7 @@
 
                 listEl.appendChild(card);
             });
+            bindAllTenSecondVideos();
         }
 
         /* ==================== NAVEGAÇÃO ENTRE TELAS ==================== */
@@ -4369,6 +4632,7 @@
                 state.currentIndex = state.barbers.length - 1;
             }
 
+            markFirstAccessGuideSeen();
             state.exclusiveShopSlug = shopSlug;
             state.exclusiveBarberId = state.barbers[state.currentIndex].id;
             state.profileChooserBarberId = state.barbers[state.currentIndex].id;
@@ -4499,6 +4763,7 @@
             renderHomeCombos();
             renderAppointmentsSections();
             renderTomorrowRemindersBox();
+            bindAllTenSecondVideos();
         }
 
         function renderHomeCombos() {
@@ -4635,7 +4900,7 @@
 
             bodyEl.innerHTML = `
                 <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
-                    <img src="${clientPhoto}" alt="${appt.clientName}" class="saved-client-avatar" style="width:62px; height:62px;" onclick="openSinglePhotoZoom(this.src, '${appt.clientName.replace(/'/g, "\\'")}')">
+                    <img src="${clientPhoto}" alt="${appt.clientName}" class="saved-client-avatar" style="width:62px; height:62px; cursor:pointer;" onclick="openSinglePhotoZoom(this.src, '${appt.clientName.replace(/'/g, "\\'")}')">
                     <div>
                         <strong style="font-size:0.95rem; color:#f5d365;">${appt.clientName}</strong>
                         <div style="font-size:0.76rem; color:#ddd;">Tel: ${appt.phone || "Não informado"}</div>
@@ -4692,7 +4957,7 @@
                         return `
                             <div class="client-clickable-row" style="cursor:default;">
                                 <div style="display:flex; align-items:center; gap:8px; flex:1;">
-                                    <img src="${cl.photo || "icon-192.png"}" alt="${cl.name}" class="saved-client-avatar" style="width:38px; height:38px;">
+                                    <img src="${cl.photo || "icon-192.png"}" alt="${cl.name}" class="saved-client-avatar" style="width:38px; height:38px; cursor:pointer;" onclick="openSinglePhotoZoom(this.src, '${safeName}')">
                                     <div>
                                         <strong>${cl.name}</strong>
                                         <div style="font-size:0.68rem; color:#bbb;">${cl.phone || "Sem WhatsApp"} • ${clientApptsCount} agendamento(s)</div>
@@ -5258,6 +5523,7 @@
             }
 
             document.getElementById("barberCutsShowcaseModal").style.display = "flex";
+            bindAllTenSecondVideos();
         }
 
         function compressImageToDataUrl(file, maxSize = 380, quality = 0.76) {
@@ -5280,10 +5546,10 @@
                                 h = maxSize;
                             }
                         }
-                        canvas.width = w;
-                        canvas.height = h;
+                        canvas.width = w || 200;
+                        canvas.height = h || 200;
                         const ctx = canvas.getContext("2d");
-                        ctx.drawImage(img, 0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                         resolve(canvas.toDataURL("image/jpeg", quality));
                     };
                     img.onerror = reject;
@@ -5294,412 +5560,353 @@
             });
         }
 
-        function readVideoFileAsDataUrl(file) {
+        function checkVideoDurationUnder10s(file) {
             return new Promise((resolve, reject) => {
-                if (!file) return reject(new Error("Sem arquivo"));
-                if (file.size > MAX_VIDEO_BYTES) {
-                    return reject(new Error("Vídeo muito pesado para salvar no navegador. Grave um clipe curto."));
-                }
-                const reader = new FileReader();
-                reader.onload = ev => resolve(String(ev.target.result || ""));
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
+                const url = URL.createObjectURL(file);
+                const probe = document.createElement("video");
+                probe.preload = "metadata";
+                probe.onloadedmetadata = () => {
+                    const dur = Number(probe.duration || 0);
+                    URL.revokeObjectURL(url);
+                    if (!Number.isFinite(dur) || dur <= 0) {
+                        resolve(true);
+                        return;
+                    }
+                    if (dur > MAX_VIDEO_DURATION_SEC + 0.35) {
+                        reject(new Error(`O vídeo tem ${dur.toFixed(1)}s. Envie um vídeo de até ${MAX_VIDEO_DURATION_SEC} segundos.`));
+                    } else {
+                        resolve(true);
+                    }
+                };
+                probe.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    resolve(true);
+                };
+                probe.src = url;
             });
         }
 
-        function buildFourPhotosAndMiddleVideoHtml(photos, videoSrc, isLarge = false, labelTitle = "Foto do corte") {
-            const p = (Array.isArray(photos) ? photos : []).slice(0, 4);
-            const leftPhotos = [p[0] || "", p[1] || ""];
-            const rightPhotos = [p[2] || "", p[3] || ""];
+        function readVideoFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                if (file.size > MAX_VIDEO_BYTES) {
+                    reject(new Error("Vídeo muito grande (use um clipe curto de até 10s)."));
+                    return;
+                }
+                checkVideoDurationUnder10s(file)
+                    .then(() => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    })
+                    .catch(reject);
+            });
+        }
 
-            const renderSideSlot = (src, idx) => src
-                ? `<img src="${src}" alt="${labelTitle} ${idx + 1}" title="Toque para ampliar">`
-                : `<div style="background:rgba(255,255,255,0.04); border:1px dashed rgba(255,255,255,0.14); border-radius:8px; height:${isLarge ? "112px" : "54px"};"></div>`;
+        function buildFourPhotosAndMiddleFolderHtml(photos, videoSrc, clusterId) {
+            const p0 = photos[0] || "";
+            const p1 = photos[1] || "";
+            const p2 = photos[2] || "";
+            const p3 = photos[3] || "";
 
-            const videoInner = videoSrc
-                ? `<video src="${videoSrc}" autoplay loop muted playsinline ${isLarge ? "controls" : ""}></video>`
-                : `<div class="mini-video-placeholder"><span>🎬</span><span>Mini Vídeo</span></div>`;
-
-            return `
-                <div class="${isLarge ? "gallery-four-large" : "four-photos-video-cluster"}">
-                    <div class="four-photos-side-col">
-                        ${renderSideSlot(leftPhotos[0], 0)}
-                        ${renderSideSlot(leftPhotos[1], 1)}
-                    </div>
-                    <div class="mini-video-folder" title="Mini pasta com mini vídeo">
-                        <div class="mini-video-folder-tab">📁 VÍDEO</div>
-                        ${videoInner}
-                    </div>
-                    <div class="four-photos-side-col">
-                        ${renderSideSlot(rightPhotos[0], 2)}
-                        ${renderSideSlot(rightPhotos[1], 3)}
-                    </div>
+            const leftCol = `
+                <div class="four-photos-side-col">
+                    ${p0 ? `<img src="${p0}" alt="Foto 1" data-photo-idx="0">` : `<div style="height:54px; border-radius:8px; background:rgba(255,255,255,0.05);"></div>`}
+                    ${p1 ? `<img src="${p1}" alt="Foto 2" data-photo-idx="1">` : `<div style="height:54px; border-radius:8px; background:rgba(255,255,255,0.05);"></div>`}
                 </div>
             `;
+
+            const rightCol = `
+                <div class="four-photos-side-col">
+                    ${p2 ? `<img src="${p2}" alt="Foto 3" data-photo-idx="2">` : `<div style="height:54px; border-radius:8px; background:rgba(255,255,255,0.05);"></div>`}
+                    ${p3 ? `<img src="${p3}" alt="Foto 4" data-photo-idx="3">` : `<div style="height:54px; border-radius:8px; background:rgba(255,255,255,0.05);"></div>`}
+                </div>
+            `;
+
+            const middleFolder = `
+                <div class="mini-video-folder" id="${clusterId}">
+                    <div class="mini-video-folder-tab">📁 VÍDEO (ATÉ 10s)</div>
+                    ${videoSrc
+                        ? `<video src="${videoSrc}" controls playsinline loop></video>`
+                        : `<div class="mini-video-placeholder"><span>🎬</span><span>Vídeo até 10s</span></div>`
+                    }
+                    <div style="font-size:0.56rem; color:#ccc; text-align:center;">Pasta central</div>
+                </div>
+            `;
+
+            return `<div class="four-photos-video-cluster">${leftCol}${middleFolder}${rightCol}</div>`;
         }
 
-        /* ==================== PERFIL DO CLIENTE ==================== */
-        function getActiveClientRecord() {
-            if (!state.clientRegCompletedOnDevice || !state.activeClientName) return null;
-            const targetLower = state.activeClientName.trim().toLowerCase();
-            const prof = state.clientProfiles.find(p => (p.name || "").trim().toLowerCase() === targetLower);
-            if (prof) {
-                return {
-                    id: prof.id,
-                    name: prof.name.trim(),
-                    phone: prof.phone || "",
-                    photo: prof.photo || "icon-192.png",
-                    barberId: prof.barberId || ""
+        function bindClusterInteractions(containerEl, photos, videoSrc, titleForZoom = "Foto do Corte", cutLabel = "", barberId = "") {
+            if (!containerEl) return;
+            containerEl.querySelectorAll(".four-photos-side-col img").forEach(img => {
+                const idx = Number(img.getAttribute("data-photo-idx") || 0);
+                const src = photos[idx] || img.src;
+                img.onclick = e => {
+                    e.stopPropagation();
+                    openSinglePhotoZoom(src, `${titleForZoom} (${idx + 1})`, cutLabel || titleForZoom, barberId);
                 };
+            });
+            const vid = containerEl.querySelector("video");
+            if (vid && videoSrc) {
+                attachTenSecondVideoCap(vid);
+                vid.onclick = e => e.stopPropagation();
             }
-            return {
-                id: "",
-                name: state.activeClientName.trim(),
-                phone: "",
-                photo: "icon-192.png",
-                barberId: currentBarber()?.id || ""
-            };
         }
 
-        function logoutClientProfileDoor() {
-            state.clientRegCompletedOnDevice = false;
-            persistState();
-            refreshClientRegistrationVisibility();
-            renderSelfClientProfileView();
-            notify("Você saiu da porta do seu perfil.");
+        function getActiveClientRecord() {
+            if (!state.activeClientName) return null;
+            return state.clientProfiles.find(
+                p => (p.name || "").trim().toLowerCase() === state.activeClientName.trim().toLowerCase()
+            ) || null;
         }
 
-        function refreshClientRegistrationVisibility() {
+        function openProfilePixModal() {
+            tempClientProfilePhoto = "";
+            selfEditPhotoDraft = "";
+            document.getElementById("clientProfilePhotoInput").value = "";
+            document.getElementById("clientProfilePhotoPreview").src = "icon-192.png";
+            document.getElementById("clientMediaGallery333Panel").style.display = "none";
+
+            const activeB = currentBarber();
+            if (!state.profileChooserBarberId) {
+                state.profileChooserBarberId = activeB.id;
+            }
+            const regBarber = state.barbers.find(b => b.id === state.profileChooserBarberId) || activeB;
+
+            const regLbl = document.getElementById("regFormBarberLabel");
+            if (regLbl) regLbl.textContent = regBarber.name;
+
+            const bannerBarberLbl = document.getElementById("clientBannerBarberName");
+            if (bannerBarberLbl) bannerBarberLbl.textContent = regBarber.name;
+
+            const badge = document.getElementById("pickedCutBadgeLabel");
+            if (badge) badge.textContent = state.pickedCutLabel ? `(${state.pickedCutLabel})` : "";
+
+            const activeClient = getActiveClientRecord();
             const regBox = document.getElementById("clientRegistrationBox");
             const doneBanner = document.getElementById("clientRegistrationDoneBanner");
-            const activeBarber = currentBarber();
-            const regBarberLabel = document.getElementById("regFormBarberLabel");
-            const bannerBarberName = document.getElementById("clientBannerBarberName");
-            if (regBarberLabel && activeBarber) regBarberLabel.textContent = activeBarber.name;
-            if (bannerBarberName && activeBarber) bannerBarberName.textContent = activeBarber.name;
 
-            if (!regBox || !doneBanner) return;
-            const hasOwnClient = Boolean(getActiveClientRecord());
-            if (hasOwnClient) {
+            if (activeClient && state.clientRegCompletedOnDevice) {
                 regBox.style.display = "none";
                 doneBanner.style.display = "flex";
             } else {
                 regBox.style.display = "block";
                 doneBanner.style.display = "none";
+                if (activeClient) {
+                    document.getElementById("clientProfileNameInput").value = activeClient.name || "";
+                    document.getElementById("clientProfilePhoneInput").value = activeClient.phone || "";
+                    document.getElementById("clientProfilePhotoPreview").src = activeClient.photo || "icon-192.png";
+                } else {
+                    document.getElementById("clientProfileNameInput").value = "";
+                    document.getElementById("clientProfilePhoneInput").value = "";
+                }
             }
+
+            renderProfileBarberChooser();
+            renderSelfClientProfileView();
+            renderClientCutsHistory();
+            document.getElementById("profilePixModal").style.display = "flex";
         }
 
         function reopenClientRegistrationBox() {
             const regBox = document.getElementById("clientRegistrationBox");
             const doneBanner = document.getElementById("clientRegistrationDoneBanner");
-            const current = getActiveClientRecord();
-            if (current) {
-                document.getElementById("clientProfileNameInput").value = current.name;
-                document.getElementById("clientProfilePhoneInput").value = current.phone || "";
-                document.getElementById("clientProfilePhotoPreview").src = current.photo || "icon-192.png";
-            }
+            const activeClient = getActiveClientRecord();
             if (regBox) regBox.style.display = "block";
             if (doneBanner) doneBanner.style.display = "none";
-        }
-
-        async function handleClientProfilePhotoUpload(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-                const dataUrl = await compressImageToDataUrl(file, 320, 0.76);
-                tempClientProfilePhoto = dataUrl;
-                document.getElementById("clientProfilePhotoPreview").src = dataUrl;
-                notify("Foto carregada! Clique em Salvar Meu Cadastro.");
-            } catch (err) {
-                notify("Não foi possível carregar a foto.");
+            if (activeClient) {
+                document.getElementById("clientProfileNameInput").value = activeClient.name || "";
+                document.getElementById("clientProfilePhoneInput").value = activeClient.phone || "";
+                document.getElementById("clientProfilePhotoPreview").src = activeClient.photo || "icon-192.png";
             }
         }
 
-        function saveClientProfile() {
-            const name = document.getElementById("clientProfileNameInput").value.trim();
-            const phone = document.getElementById("clientProfilePhoneInput").value.trim();
-            const barber = normalizeBarber(currentBarber());
-
-            if (!name) {
-                notify("Digite seu nome para fazer o cadastro.");
-                return;
-            }
-            if (!phone) {
-                notify("Informe seu WhatsApp para receber o aviso 1 dia antes.");
-                return;
-            }
-
-            const existingIdx = state.clientProfiles.findIndex(
-                p => (p.name || "").trim().toLowerCase() === name.toLowerCase()
-            );
-
-            const photoToSave = tempClientProfilePhoto
-                || (existingIdx >= 0 ? state.clientProfiles[existingIdx].photo : "")
-                || document.getElementById("clientProfilePhotoPreview").src
-                || "icon-192.png";
-
-            const profileObj = {
-                id: existingIdx >= 0 ? state.clientProfiles[existingIdx].id : ("cprof_" + Date.now()),
-                name,
-                phone,
-                photo: photoToSave,
-                barberId: barber.id,
-                barberName: barber.name,
-                shopName: barber.shopName || "Barbearia",
-                updatedAt: new Date().toISOString()
-            };
-
-            if (existingIdx >= 0) {
-                state.clientProfiles[existingIdx] = profileObj;
-            } else {
-                state.clientProfiles.unshift(profileObj);
-            }
-
-            state.activeClientName = name;
-            state.clientRegCompletedOnDevice = true;
+        function logoutClientProfileDoor() {
+            state.activeClientName = "";
+            state.clientRegCompletedOnDevice = false;
+            tempClientProfilePhoto = "";
+            selfEditPhotoDraft = "";
             persistState();
-            if (db) db.ref(`clientProfiles/${profileObj.id}`).set(profileObj);
 
             document.getElementById("clientProfileNameInput").value = "";
             document.getElementById("clientProfilePhoneInput").value = "";
-            document.getElementById("clientProfilePhotoInput").value = "";
             document.getElementById("clientProfilePhotoPreview").src = "icon-192.png";
-            tempClientProfilePhoto = "";
+            document.getElementById("selfEditFormBox").style.display = "none";
+            document.getElementById("clientMediaGallery333Panel").style.display = "none";
 
-            refreshClientRegistrationVisibility();
-            renderSelfClientProfileView();
-            renderClientCutsHistory();
-            renderBarberClientsAndAppointments();
-            renderAdminDashboard();
-            notify(`Cadastro de ${name} salvo no sistema de ${barber.name}!`);
+            openProfilePixModal();
+            notify("Você saiu do perfil deste aparelho.");
         }
 
         function renderProfileBarberChooser() {
             const sel = document.getElementById("profileBarberChooserSelect");
-            const label = document.getElementById("profileChosenBarberLabel");
-            const visible = getVisibleBarbers();
-            if (!sel || !visible.length) return;
+            if (!sel) return;
 
-            if (!state.profileChooserBarberId || !visible.some(b => b.id === state.profileChooserBarberId)) {
-                state.profileChooserBarberId = currentBarber().id;
-            }
-
-            sel.innerHTML = visible.map(b =>
-                `<option value="${b.id}" ${b.id === state.profileChooserBarberId ? "selected" : ""}>${b.name} (${b.shopName || "Barbearia"})</option>`
+            const chosenId = state.profileChooserBarberId || currentBarber().id;
+            sel.innerHTML = state.barbers.map(b =>
+                `<option value="${b.id}" ${b.id === chosenId ? "selected" : ""}>${b.name} (${b.shopName || "Barbearia"})</option>`
             ).join("");
 
-            const chosenBarber = visible.find(b => b.id === state.profileChooserBarberId) || currentBarber();
-            if (label) label.textContent = chosenBarber.name;
+            const chosenBarber = state.barbers.find(b => b.id === (sel.value || chosenId)) || currentBarber();
+            const lbl = document.getElementById("profileChosenBarberLabel");
+            if (lbl) lbl.textContent = chosenBarber.name;
         }
 
         function handleProfileBarberChange() {
             const sel = document.getElementById("profileBarberChooserSelect");
             if (!sel) return;
             state.profileChooserBarberId = sel.value;
-            const bIdx = state.barbers.findIndex(b => b.id === state.profileChooserBarberId);
-            if (bIdx >= 0) {
-                state.currentIndex = bIdx;
+            const idx = state.barbers.findIndex(b => b.id === sel.value);
+            if (idx >= 0) {
+                state.currentIndex = idx;
+                renderHome();
             }
             persistState();
-            renderHome();
             renderProfileBarberChooser();
             renderClientCutsHistory();
             renderSelfClientProfileView();
         }
 
-        function toggleClientPhotosVideosPanel() {
-            const panel = document.getElementById("clientMediaGallery333Panel");
-            if (!panel) return;
-            const willOpen = panel.style.display === "none";
-            panel.style.display = willOpen ? "block" : "none";
-            if (willOpen) {
-                renderClientPhotosAndVideos333();
+        async function handleClientProfilePhotoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                tempClientProfilePhoto = await compressImageToDataUrl(file, 260, 0.72);
+                document.getElementById("clientProfilePhotoPreview").src = tempClientProfilePhoto;
+                notify("Foto selecionada!");
+            } catch (err) {
+                notify("Erro ao carregar foto.");
             }
         }
 
-        function renderClientPhotosAndVideos333() {
-            const contentEl = document.getElementById("clientMediaGallery333Content");
-            if (!contentEl) return;
+        function saveClientProfile() {
+            const name = document.getElementById("clientProfileNameInput").value.trim();
+            const phone = document.getElementById("clientProfilePhoneInput").value.trim();
+            const chosenBarber = state.barbers.find(b => b.id === (state.profileChooserBarberId || currentBarber().id)) || currentBarber();
 
-            const activeClient = getActiveClientRecord();
-            if (!activeClient) {
-                contentEl.innerHTML = `<div style="font-size:0.74rem; color:#bbb;">Faça seu cadastro primeiro.</div>`;
+            if (!name) {
+                notify("Digite seu nome para cadastrar.");
                 return;
             }
 
-            const nameLower = activeClient.name.trim().toLowerCase();
-            const records = state.clientCuts.filter(c => (c.clientName || "").trim().toLowerCase() === nameLower);
+            const existing = state.clientProfiles.find(p => (p.name || "").trim().toLowerCase() === name.toLowerCase());
+            const finalPhoto = tempClientProfilePhoto || (existing && existing.photo) || "icon-192.png";
+            const recordId = existing?.id || ("cprof_" + Date.now());
 
-            const videos = [];
-            const photos = [];
+            const profileObj = {
+                id: recordId,
+                name,
+                phone,
+                photo: finalPhoto,
+                barberId: chosenBarber.id,
+                updatedAt: new Date().toISOString()
+            };
 
-            records.forEach(rec => {
-                const cutLabel = rec.itemsLabel || "Corte";
-                if (rec.video) {
-                    videos.push({ src: rec.video, title: cutLabel });
-                }
-                const recPhotos = (Array.isArray(rec.photos) && rec.photos.length ? rec.photos : (rec.photo ? [rec.photo] : [])).slice(0, 4);
-                recPhotos.forEach((pSrc, idx) => {
-                    if (pSrc) {
-                        photos.push({ src: pSrc, title: `${cutLabel} (${idx + 1})`, cutLabel });
-                    }
-                });
-            });
-
-            if (!videos.length && !photos.length) {
-                contentEl.innerHTML = `<div style="font-size:0.74rem; color:#bbb; padding:6px;">Nenhum vídeo ou foto salvo no seu perfil ainda.</div>`;
-                return;
+            if (existing) {
+                Object.assign(existing, profileObj);
+            } else {
+                state.clientProfiles.unshift(profileObj);
             }
 
-            let html = "";
-            if (videos.length) {
-                html += videos.map(v => `
-                    <div style="margin-bottom:8px;">
-                        <video src="${v.src}" controls playsinline style="width:100%; height:145px; object-fit:cover; border-radius:9px; background:#0c0c0c;"></video>
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:6px;">
-                            <span style="font-size:0.72rem; color:#f5d365; font-weight:600;">🎬 ${v.title}</span>
-                            <button type="button" class="three-photo-btn three-photo-btn-pick" onclick="chooseCutLabelForBooking('${v.title.replace(/'/g, "\\'")}', state.profileChooserBarberId)">✂️ Quero esse corte</button>
-                        </div>
-                    </div>
-                `).join("");
-            }
+            state.activeClientName = name;
+            state.clientRegCompletedOnDevice = true;
+            tempClientProfilePhoto = "";
+            persistState();
+            if (db) db.ref(`clientProfiles/${recordId}`).set(profileObj);
 
-            if (photos.length) {
-                html += `<div class="three-col-grid" style="margin-top:4px;">`;
-                photos.forEach(p => {
-                    const safeTitle = p.title.replace(/'/g, "\\'");
-                    const safeCut = p.cutLabel.replace(/'/g, "\\'");
-                    html += `
-                        <div class="three-photo-tile">
-                            <img src="${p.src}" alt="${p.title}" onclick="openSinglePhotoZoom(this.src, '${safeTitle}', '${safeCut}', state.profileChooserBarberId)">
-                            <div class="three-photo-tile-bar">
-                                <button type="button" class="three-photo-btn three-photo-btn-zoom" onclick="openSinglePhotoZoom('${p.src}', '${safeTitle}', '${safeCut}', state.profileChooserBarberId)">🔍</button>
-                                <button type="button" class="three-photo-btn three-photo-btn-pick" onclick="chooseCutLabelForBooking('${safeCut}', state.profileChooserBarberId)">✂️ Agendar</button>
-                            </div>
-                        </div>
-                    `;
-                });
-                html += `</div>`;
-            }
-
-            contentEl.innerHTML = html;
+            renderBarberClientsAndAppointments();
+            renderSelfClientProfileView();
+            renderAdminDashboard();
+            openProfilePixModal();
+            notify(`Cadastro salvo com ${chosenBarber.name}!`);
         }
 
         function renderSelfClientProfileView() {
             const box = document.getElementById("selectedClientSelfViewBox");
-            const cutsList = document.getElementById("selfViewCutsList");
-            const feedbackBox = document.getElementById("clientPostCutFeedbackBox");
-            const reviewBarberNameEl = document.getElementById("reviewTargetBarberName");
-            if (!box || !cutsList) return;
-
-            const activeClient = getActiveClientRecord();
-            if (!activeClient) {
+            if (!box) return;
+            const client = getActiveClientRecord();
+            if (!client || !state.clientRegCompletedOnDevice) {
                 box.style.display = "none";
                 return;
             }
 
             box.style.display = "block";
-            document.getElementById("selfViewName").textContent = activeClient.name;
-            document.getElementById("selfViewPhone").textContent = activeClient.phone || "Não informado";
-            document.getElementById("selfViewPhoto").src = activeClient.photo || "icon-192.png";
+            document.getElementById("selfViewName").textContent = client.name;
+            document.getElementById("selfViewPhone").textContent = client.phone || "Não informado";
+            document.getElementById("selfViewPhoto").src = client.photo || "icon-192.png";
 
-            const badge = document.getElementById("pickedCutBadgeLabel");
-            if (badge) {
-                badge.textContent = state.pickedCutLabel ? `(${state.pickedCutLabel})` : "";
+            const reviewBox = document.getElementById("clientPostCutFeedbackBox");
+            const reviewBarberLbl = document.getElementById("reviewTargetBarberName");
+            const targetBarber = state.barbers.find(b => b.id === (state.profileChooserBarberId || currentBarber().id)) || currentBarber();
+            if (reviewBox) {
+                const canReview = hasCompletedCutForActiveClient(targetBarber.id) || hasCompletedCutForActiveClient("");
+                reviewBox.style.display = canReview ? "block" : "none";
+                if (reviewBarberLbl) reviewBarberLbl.textContent = targetBarber.name;
             }
 
-            const chosenBarberId = state.profileChooserBarberId || currentBarber().id;
-            const chosenBarber = state.barbers.find(b => b.id === chosenBarberId) || currentBarber();
-            if (feedbackBox) {
-                const canReview = hasCompletedCutForActiveClient(chosenBarber.id) || hasCompletedCutForActiveClient("");
-                feedbackBox.style.display = canReview ? "block" : "none";
-                if (reviewBarberNameEl) reviewBarberNameEl.textContent = chosenBarber.name;
-            }
+            const myCuts = state.clientCuts.filter(
+                c => (c.clientName || "").trim().toLowerCase() === client.name.trim().toLowerCase()
+            );
+            const cutsListEl = document.getElementById("selfViewCutsList");
+            if (!myCuts.length) {
+                cutsListEl.innerHTML = `<div style="font-size:0.74rem; color:#bbb;">Nenhum corte salvo no seu perfil ainda.</div>`;
+            } else {
+                cutsListEl.innerHTML = "";
+                myCuts.forEach(c => {
+                    const photos = (Array.isArray(c.photos) && c.photos.length ? c.photos : (c.photo ? [c.photo] : [])).slice(0, 4);
+                    const row = document.createElement("div");
+                    row.className = "appt-item";
+                    const clusterHolder = document.createElement("div");
+                    clusterHolder.innerHTML = buildFourPhotosAndMiddleFolderHtml(photos, c.video || "", "self_cut_" + c.id);
+                    bindClusterInteractions(clusterHolder, photos, c.video || "", c.itemsLabel || "Corte", c.itemsLabel || "Corte", c.barberId || "");
 
-            const nameLower = activeClient.name.trim().toLowerCase();
-            const myRecords = state.clientCuts.filter(c => (c.clientName || "").trim().toLowerCase() === nameLower);
-
-            if (!myRecords.length) {
-                cutsList.innerHTML = `<div style="font-size:0.74rem; color:#bbb; padding:6px 0;">Nenhuma foto de corte enviada à vista para o seu perfil ainda.</div>`;
-                return;
-            }
-
-            cutsList.innerHTML = "";
-            myRecords.forEach(c => {
-                const photos = (Array.isArray(c.photos) && c.photos.length ? c.photos : (c.photo ? [c.photo] : [])).slice(0, 4);
-                const cutLabel = c.itemsLabel || "Corte";
-                const safeCut = cutLabel.replace(/'/g, "\\'");
-                const row = document.createElement("div");
-                row.className = "appt-item";
-                row.style.marginBottom = "8px";
-                row.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-                        <strong style="font-size:0.76rem; color:#f5d365;">${cutLabel}</strong>
-                        <span style="font-size:0.68rem; color:#ccc;">${formatDateBr(c.date)} • ${c.barberName || ""}</span>
-                    </div>
-                    <div class="three-col-grid" style="margin-top:4px;">
-                        ${photos.map((pSrc, idx) => `
-                            <div class="three-photo-tile">
-                                <img src="${pSrc}" alt="${cutLabel} ${idx + 1}" class="self-cut-zoom-img">
-                                <div class="three-photo-tile-bar">
-                                    <button type="button" class="three-photo-btn three-photo-btn-zoom self-cut-zoom-btn">🔍</button>
-                                    <button type="button" class="three-photo-btn three-photo-btn-pick self-cut-pick-btn">✂️ Quero esse corte</button>
-                                </div>
-                            </div>
-                        `).join("")}
-                    </div>
-                    ${c.video ? `
-                        <div style="margin-top:6px;">
-                            <video src="${c.video}" controls playsinline style="width:100%; height:120px; object-fit:cover; border-radius:8px; background:#0c0c0c;"></video>
+                    const actionRow = document.createElement("div");
+                    actionRow.style.marginTop = "6px";
+                    actionRow.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong>${c.itemsLabel || "Corte"}</strong>
+                            <span style="color:#e5b832; font-size:0.72rem;">${c.barberName || ""}</span>
                         </div>
-                    ` : ""}
-                    <button type="button" class="btn-gold self-cut-main-btn" style="margin-top:6px; padding:7px 10px; font-size:0.76rem;">
-                        ✂️ Quero esse corte (${cutLabel})
-                    </button>
-                `;
-
-                row.querySelectorAll(".three-photo-tile").forEach((tileEl, idx) => {
-                    const src = photos[idx];
-                    tileEl.querySelector(".self-cut-zoom-img").onclick = () => openSinglePhotoZoom(src, `${cutLabel} (${idx + 1})`, safeCut, c.barberId || chosenBarberId);
-                    tileEl.querySelector(".self-cut-zoom-btn").onclick = () => openSinglePhotoZoom(src, `${cutLabel} (${idx + 1})`, safeCut, c.barberId || chosenBarberId);
-                    tileEl.querySelector(".self-cut-pick-btn").onclick = () => chooseCutLabelForBooking(safeCut, c.barberId || chosenBarberId);
+                    `;
+                    row.appendChild(actionRow);
+                    row.appendChild(clusterHolder);
+                    cutsListEl.appendChild(row);
                 });
-
-                row.querySelector(".self-cut-main-btn").onclick = () => chooseCutLabelForBooking(safeCut, c.barberId || chosenBarberId);
-                cutsList.appendChild(row);
-            });
+            }
+            bindAllTenSecondVideos();
         }
 
         function toggleEditMyClientProfile() {
-            const activeClient = getActiveClientRecord();
-            if (!activeClient) return;
-            const form = document.getElementById("selfEditFormBox");
-            const isHidden = form.style.display === "none";
-            form.style.display = isHidden ? "block" : "none";
-            if (isHidden) {
-                selfEditPhotoDraft = activeClient.photo || "icon-192.png";
-                document.getElementById("selfEditNameInput").value = activeClient.name;
-                document.getElementById("selfEditPhoneInput").value = activeClient.phone || "";
-                document.getElementById("selfEditPhotoInput").value = "";
+            const client = getActiveClientRecord();
+            if (!client) return;
+            const formBox = document.getElementById("selfEditFormBox");
+            const isOpen = formBox.style.display === "block";
+            if (isOpen) {
+                formBox.style.display = "none";
+                return;
             }
+            selfEditPhotoDraft = client.photo || "icon-192.png";
+            document.getElementById("selfEditNameInput").value = client.name || "";
+            document.getElementById("selfEditPhoneInput").value = client.phone || "";
+            document.getElementById("selfEditPhotoInput").value = "";
+            formBox.style.display = "block";
         }
 
         async function handleSelfEditPhotoUpload(event) {
             const file = event.target.files?.[0];
             if (!file) return;
             try {
-                selfEditPhotoDraft = await compressImageToDataUrl(file, 320, 0.76);
-                document.getElementById("selfViewPhoto").src = selfEditPhotoDraft;
-                notify("Nova foto carregada! Clique em Salvar Alterações.");
+                selfEditPhotoDraft = await compressImageToDataUrl(file, 260, 0.72);
+                notify("Nova foto carregada!");
             } catch (err) {
                 notify("Não foi possível carregar a foto.");
             }
         }
 
         function saveSelfEditedProfile() {
-            const activeClient = getActiveClientRecord();
-            if (!activeClient) return;
-
+            const client = getActiveClientRecord();
+            if (!client) return;
             const newName = document.getElementById("selfEditNameInput").value.trim();
             const newPhone = document.getElementById("selfEditPhoneInput").value.trim();
             if (!newName) {
@@ -5707,169 +5914,168 @@
                 return;
             }
 
-            const oldLower = activeClient.name.trim().toLowerCase();
-            const finalPhoto = selfEditPhotoDraft || activeClient.photo || "icon-192.png";
-
-            const idx = state.clientProfiles.findIndex(p => (p.name || "").trim().toLowerCase() === oldLower);
-            const profObj = {
-                id: idx >= 0 && state.clientProfiles[idx].id ? state.clientProfiles[idx].id : ("cprof_" + Date.now()),
-                name: newName,
-                phone: newPhone,
-                photo: finalPhoto,
-                barberId: idx >= 0 && state.clientProfiles[idx].barberId ? state.clientProfiles[idx].barberId : (currentBarber()?.id || ""),
-                updatedAt: new Date().toISOString()
-            };
-
-            if (idx >= 0) state.clientProfiles[idx] = profObj;
-            else state.clientProfiles.unshift(profObj);
+            const oldLower = client.name.trim().toLowerCase();
+            client.name = newName;
+            client.phone = newPhone;
+            if (selfEditPhotoDraft) client.photo = selfEditPhotoDraft;
+            client.updatedAt = new Date().toISOString();
 
             state.clientCuts.forEach(c => {
                 if ((c.clientName || "").trim().toLowerCase() === oldLower) {
                     c.clientName = newName;
-                    c.phone = newPhone;
-                    if (db && c.id) db.ref(`clientCuts/${c.id}`).update({ clientName: newName, phone: newPhone });
-                }
-            });
-
-            state.appointments.forEach(a => {
-                if ((a.clientName || "").trim().toLowerCase() === oldLower) {
-                    a.clientName = newName;
-                    a.phone = newPhone;
-                    if (db && a.id) db.ref(`appointments/${a.id}`).update({ clientName: newName, phone: newPhone });
                 }
             });
 
             state.activeClientName = newName;
-            state.clientRegCompletedOnDevice = true;
             selfEditPhotoDraft = "";
-            persistState();
-            if (db) db.ref(`clientProfiles/${profObj.id}`).set(profObj);
-
             document.getElementById("selfEditFormBox").style.display = "none";
-            refreshClientRegistrationVisibility();
+            persistState();
+            if (db && client.id) {
+                db.ref(`clientProfiles/${client.id}`).set(client);
+            }
+
             renderSelfClientProfileView();
             renderBarberClientsAndAppointments();
-            renderAppointmentsSections();
-            renderTomorrowRemindersBox();
             renderAdminDashboard();
             notify("Seu perfil foi atualizado!");
         }
 
-        function openProfilePixModal() {
-            const active = currentBarber();
-            if (!state.profileChooserBarberId && active) {
-                state.profileChooserBarberId = active.id;
+        function toggleClientPhotosVideosPanel() {
+            const client = getActiveClientRecord();
+            if (!client) {
+                notify("Salve seu cadastro primeiro.");
+                return;
             }
-            renderProfileBarberChooser();
-            refreshClientRegistrationVisibility();
-            renderSelfClientProfileView();
-            renderClientCutsHistory();
-            document.getElementById("profilePixModal").style.display = "flex";
+            const panel = document.getElementById("clientMediaGallery333Panel");
+            if (panel.style.display === "block") {
+                panel.style.display = "none";
+                return;
+            }
+            renderClientPhotosVideosGallery(client);
+            panel.style.display = "block";
+        }
+
+        function renderClientPhotosVideosGallery(client) {
+            const container = document.getElementById("clientMediaGallery333Content");
+            if (!container) return;
+
+            const myCuts = state.clientCuts.filter(
+                c => (c.clientName || "").trim().toLowerCase() === client.name.trim().toLowerCase()
+            );
+
+            if (!myCuts.length) {
+                container.innerHTML = `<div style="font-size:0.76rem; color:#ccc;">Nenhuma foto ou vídeo (até 10s) enviado para você ainda.</div>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            myCuts.forEach(cut => {
+                const photos = (Array.isArray(cut.photos) && cut.photos.length ? cut.photos : (cut.photo ? [cut.photo] : [])).slice(0, 4);
+                const card = document.createElement("div");
+                card.className = "appt-item";
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong>${cut.itemsLabel || "Corte"}</strong>
+                        <span style="font-size:0.7rem; color:#e5b832;">${cut.barberName || ""} • ${formatDateBr(cut.date || "")}</span>
+                    </div>
+                `;
+                const clusterHolder = document.createElement("div");
+                clusterHolder.innerHTML = buildFourPhotosAndMiddleFolderHtml(photos, cut.video || "", "gal_cut_" + cut.id);
+                bindClusterInteractions(clusterHolder, photos, cut.video || "", cut.itemsLabel || "Corte", cut.itemsLabel || "Corte", cut.barberId || "");
+                card.appendChild(clusterHolder);
+                container.appendChild(card);
+            });
+            bindAllTenSecondVideos();
         }
 
         function renderClientCutsHistory() {
             const grid = document.getElementById("clientCutsHistoryGrid");
             if (!grid) return;
-            const term = (document.getElementById("clientHistorySearch")?.value || "").trim().toLowerCase();
+            const query = (document.getElementById("clientHistorySearch")?.value || "").trim().toLowerCase();
             const chosenBarberId = state.profileChooserBarberId || currentBarber().id;
-            const chosenBarber = state.barbers.find(b => b.id === chosenBarberId) || currentBarber();
-
-            const showcaseForBarber = state.barberCuts.filter(c => c.barberId === chosenBarberId);
-            const clientRecordsForBarber = state.clientCuts.filter(c => c.barberId === chosenBarberId);
 
             const cards = [];
 
-            showcaseForBarber.forEach(sc => {
-                const label = sc.title || "Corte";
-                const photos = (Array.isArray(sc.photos) && sc.photos.length ? sc.photos : (sc.photo ? [sc.photo] : [])).slice(0, 4);
-                const priceNum = Number(sc.price || 0);
-                cards.push({
-                    title: label,
-                    subtitle: `${chosenBarber.name} • R$ ${priceNum.toFixed(2).replace(".", ",")}`,
-                    searchText: `${label} ${chosenBarber.name}`.toLowerCase(),
-                    photos,
-                    video: sc.video || "",
-                    price: priceNum
+            state.barberCuts
+                .filter(c => c.barberId === chosenBarberId)
+                .forEach(c => {
+                    const photos = (Array.isArray(c.photos) && c.photos.length ? c.photos : (c.photo ? [c.photo] : [])).slice(0, 4);
+                    photos.forEach((src, i) => {
+                        cards.push({
+                            title: `${c.title} (${i + 1})`,
+                            cutLabel: c.title,
+                            barberId: chosenBarberId,
+                            barberName: c.barberName || "",
+                            price: Number(c.price || 0),
+                            photo: src
+                        });
+                    });
                 });
-            });
 
-            clientRecordsForBarber.forEach(rec => {
-                const label = rec.itemsLabel || "Corte";
-                const photos = (Array.isArray(rec.photos) && rec.photos.length ? rec.photos : (rec.photo ? [rec.photo] : [])).slice(0, 4);
-                cards.push({
-                    title: label,
-                    subtitle: `${chosenBarber.name} • ${rec.clientName || "Cliente"}`,
-                    searchText: `${label} ${chosenBarber.name} ${rec.clientName || ""}`.toLowerCase(),
-                    photos,
-                    video: rec.video || "",
-                    price: null
+            state.clientCuts
+                .filter(c => c.barberId === chosenBarberId)
+                .forEach(c => {
+                    const photos = (Array.isArray(c.photos) && c.photos.length ? c.photos : (c.photo ? [c.photo] : [])).slice(0, 4);
+                    photos.forEach((src, i) => {
+                        cards.push({
+                            title: `${c.itemsLabel || "Corte"} — ${c.clientName} (${i + 1})`,
+                            cutLabel: c.itemsLabel || "Corte",
+                            barberId: chosenBarberId,
+                            barberName: c.barberName || "",
+                            price: null,
+                            photo: src
+                        });
+                    });
                 });
-            });
 
-            const filtered = term ? cards.filter(x => x.searchText.includes(term)) : cards;
+            const filtered = query
+                ? cards.filter(item => item.title.toLowerCase().includes(query) || item.barberName.toLowerCase().includes(query))
+                : cards;
 
             if (!filtered.length) {
-                grid.innerHTML = `<div style="font-size:0.74rem; color:#bbb;">Nenhuma foto de corte de ${chosenBarber.name} encontrada.</div>`;
+                grid.innerHTML = `<div style="font-size:0.74rem; color:#bbb;">Nenhuma foto disponível para este barbeiro no momento.</div>`;
                 return;
             }
 
             grid.innerHTML = "";
+            const rowGrid = document.createElement("div");
+            rowGrid.className = "three-col-grid";
+
             filtered.forEach(item => {
+                const tile = document.createElement("div");
+                tile.className = "three-photo-tile";
                 const safeTitle = item.title.replace(/'/g, "\\'");
+                const safeCutLabel = (item.cutLabel || item.title).replace(/'/g, "\\'");
                 const priceArg = item.price !== null ? Number(item.price) : "null";
-                const card = document.createElement("div");
-                card.className = "appt-item";
-                card.style.marginBottom = "8px";
-                card.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-                        <strong style="font-size:0.76rem; color:#f5d365;">${item.title}</strong>
-                        <span style="font-size:0.68rem; color:#ccc;">${item.subtitle}</span>
+                tile.innerHTML = `
+                    <img src="${item.photo}" alt="${item.title}" title="${item.title}">
+                    <div class="three-photo-tile-bar">
+                        <button type="button" class="three-photo-btn three-photo-btn-zoom">🔍</button>
+                        <button type="button" class="three-photo-btn three-photo-btn-pick">✂️ Quero esse</button>
                     </div>
-                    ${item.photos.length ? `
-                        <div class="three-col-grid" style="margin-top:4px;">
-                            ${item.photos.map((pSrc, idx) => `
-                                <div class="three-photo-tile">
-                                    <img src="${pSrc}" alt="${item.title} ${idx + 1}" class="hist-zoom-img">
-                                    <div class="three-photo-tile-bar">
-                                        <button type="button" class="three-photo-btn three-photo-btn-zoom hist-zoom-btn">🔍</button>
-                                        <button type="button" class="three-photo-btn three-photo-btn-pick hist-pick-btn">✂️ Agendar</button>
-                                    </div>
-                                </div>
-                            `).join("")}
-                        </div>
-                    ` : ""}
-                    ${item.video ? `
-                        <div style="margin-top:6px;">
-                            <video src="${item.video}" controls playsinline style="width:100%; height:115px; object-fit:cover; border-radius:8px; background:#0c0c0c;"></video>
-                        </div>
-                    ` : ""}
-                    <button type="button" class="btn-gold hist-main-btn" style="margin-top:6px; padding:7px 10px; font-size:0.76rem;">
-                        ✂️ Quero esse corte (${item.title})
-                    </button>
                 `;
-
-                card.querySelectorAll(".three-photo-tile").forEach((tileEl, idx) => {
-                    const src = item.photos[idx];
-                    tileEl.querySelector(".hist-zoom-img").onclick = () => openSinglePhotoZoom(src, `${item.title} (${idx + 1})`, safeTitle, chosenBarberId);
-                    tileEl.querySelector(".hist-zoom-btn").onclick = () => openSinglePhotoZoom(src, `${item.title} (${idx + 1})`, safeTitle, chosenBarberId);
-                    tileEl.querySelector(".hist-pick-btn").onclick = () => chooseCutLabelForBooking(safeTitle, chosenBarberId, priceArg);
-                });
-
-                card.querySelector(".hist-main-btn").onclick = () => chooseCutLabelForBooking(safeTitle, chosenBarberId, priceArg);
-                grid.appendChild(card);
+                tile.querySelector("img").onclick = () => openSinglePhotoZoom(item.photo, safeTitle, safeCutLabel, item.barberId);
+                tile.querySelector(".three-photo-btn-zoom").onclick = () => openSinglePhotoZoom(item.photo, safeTitle, safeCutLabel, item.barberId);
+                tile.querySelector(".three-photo-btn-pick").onclick = () => chooseCutLabelForBooking(safeCutLabel, item.barberId, priceArg);
+                rowGrid.appendChild(tile);
             });
+
+            grid.appendChild(rowGrid);
         }
 
         function openFourPhotosModal(title, metaText, photos, videoSrc, onUseCallback, onDeleteCallback = null) {
-            const p = (Array.isArray(photos) ? photos : []).slice(0, 4);
+            const safePhotos = (Array.isArray(photos) ? photos : []).filter(Boolean).slice(0, 4);
             document.getElementById("fourPhotosTitle").textContent = `📸 ${title}`;
-            document.getElementById("fourPhotosMeta").textContent = metaText || "";
-            const container = document.getElementById("fourPhotosClusterContainer");
-            container.innerHTML = buildFourPhotosAndMiddleVideoHtml(p, videoSrc, true, title);
+            document.getElementById("fourPhotosMeta").textContent = metaText;
 
-            container.querySelectorAll(".four-photos-side-col img").forEach((imgEl, idx) => {
-                imgEl.onclick = () => openSinglePhotoZoom(imgEl.src, `${title} (${idx + 1})`, title);
-            });
+            const clusterContainer = document.getElementById("fourPhotosClusterContainer");
+            clusterContainer.innerHTML = buildFourPhotosAndMiddleFolderHtml(safePhotos, videoSrc || "", "modal_cluster_" + Date.now());
+            const clusterDiv = clusterContainer.querySelector(".four-photos-video-cluster");
+            if (clusterDiv) {
+                clusterDiv.classList.remove("four-photos-video-cluster");
+                clusterDiv.classList.add("gallery-four-large");
+            }
+            bindClusterInteractions(clusterContainer, safePhotos, videoSrc || "", title, title, currentBarber().id);
 
             const useBtn = document.getElementById("fourPhotosUseBtn");
             useBtn.onclick = () => {
@@ -5890,323 +6096,11 @@
             }
 
             document.getElementById("fourPhotosViewerModal").style.display = "flex";
+            bindAllTenSecondVideos();
         }
 
-        /* ==================== ÁREA DO BARBEIRO ==================== */
-        function refreshCarouselPhotoBoxState(barber) {
-            const uploadBox = document.getElementById("barberCarouselUploadBox");
-            const okLine = document.getElementById("barberCarouselOkLine");
-            const okThumb = document.getElementById("barberCarouselOkThumb");
-            if (!uploadBox || !okLine) return;
-
-            const photoUrl = getBarberPhotoUrl(barber);
-            if (okThumb) okThumb.src = photoUrl;
-
-            if (barber.carouselPhotoSet) {
-                uploadBox.style.display = "none";
-                okLine.style.display = "flex";
-            } else {
-                uploadBox.style.display = "flex";
-                okLine.style.display = "none";
-            }
-        }
-
-        function reopenCarouselPhotoUploader() {
-            const uploadBox = document.getElementById("barberCarouselUploadBox");
-            const okLine = document.getElementById("barberCarouselOkLine");
-            if (uploadBox) uploadBox.style.display = "flex";
-            if (okLine) okLine.style.display = "none";
-            const inp = document.getElementById("barberProfilePhotoInput");
-            if (inp) inp.click();
-        }
-
-        function openBarberArea() {
-            if (state.sharedClientLinkActive) {
-                notify("Este link é exclusivo do cliente.");
-                return;
-            }
-            const active = normalizeBarber(currentBarber());
-            finishCutPhotosDraft = [];
-            finishCutVideoDraft = "";
-            newBarberCutPhotosDraft = [];
-            newBarberCutVideoDraft = "";
-
-            document.getElementById("barberAreaName").textContent = active.name;
-            document.getElementById("barberShopNameInput").value = active.shopName || "Barbearia";
-            renderBgPresetCards("barberAreaBgPresetsGrid", active.bgId, "selectCurrentBarberBg");
-            refreshBarberExclusiveLinkBox();
-
-            document.getElementById("barberAddressInput").value = active.address || "";
-            updateBarberGpsReadout(active);
-
-            document.getElementById("barberProfileNameInput").value = active.name;
-            document.getElementById("barberWhatsappInput").value = active.phone || "";
-            document.getElementById("barberCustomPasswordInput").value = active.password || BARBER_DEFAULT_PASSWORD;
-            document.getElementById("barberAreaPhotoPreview").src = getBarberPhotoUrl(active);
-            document.getElementById("barberProfilePhotoInput").value = "";
-            refreshCarouselPhotoBoxState(active);
-
-            document.getElementById("addCutBarberLabel").textContent = active.name;
-            document.getElementById("barberSavedCutsListOwner").textContent = active.name;
-            document.getElementById("newBarberCutTitle").value = "";
-            document.getElementById("newBarberCutPrice").value = "";
-            document.getElementById("newBarberCutPhotosInput").value = "";
-            document.getElementById("newBarberCutVideoInput").value = "";
-            document.getElementById("newBarberCutClusterPreview").innerHTML = "";
-            document.getElementById("barberCutSavedBanner").style.display = "none";
-
-            document.getElementById("barberAreaPixInput").value = active.pixKey || "";
-            document.getElementById("barberCombosOwnerLabel").textContent = active.name;
-            document.getElementById("barberPricesOwnerLabel").textContent = active.name;
-            document.getElementById("finishCutClusterPreview").innerHTML = "";
-            document.getElementById("finishCutPhotosInput").value = "";
-            document.getElementById("finishCutVideoInput").value = "";
-
-            const sel = document.getElementById("finishClientSelect");
-            const barberAppts = state.appointments.filter(a => a.barberId === active.id);
-            const barberClients = getBarberClients(active.id);
-
-            let optionsHtml = `<option value="">Selecione o cliente</option>`;
-            barberAppts.forEach(a => {
-                optionsHtml += `<option value="${a.id}">${a.clientName} — ${a.itemsLabel} (${formatDateBr(a.date)} ${a.time})</option>`;
-            });
-            barberClients.forEach(cl => {
-                const alreadyInAppts = barberAppts.some(a => (a.clientName || "").trim().toLowerCase() === cl.key);
-                if (!alreadyInAppts) {
-                    optionsHtml += `<option value="client::${encodeURIComponent(cl.name)}">${cl.name} (Cliente cadastrado)</option>`;
-                }
-            });
-            sel.innerHTML = optionsHtml;
-
-            renderBarberClientsAndAppointments();
-            renderBarberAreaClientCutsManager();
-            renderBarberAreaSavedCutsList();
-            renderBarberCombosAndPricesEditor();
-            document.getElementById("barberAreaModal").style.display = "flex";
-        }
-
-        function saveBarberNameAndPassword() {
-            const active = normalizeBarber(currentBarber());
-            const newShopName = document.getElementById("barberShopNameInput").value.trim() || "Barbearia";
-            const newShopSlug = slugifyShopName(newShopName);
-            const newName = document.getElementById("barberProfileNameInput").value.trim();
-            const newPhone = document.getElementById("barberWhatsappInput").value.trim();
-            const newPass = document.getElementById("barberCustomPasswordInput").value.trim();
-            const newAddress = document.getElementById("barberAddressInput").value.trim();
-
-            if (!newName) {
-                notify("Digite seu nome de barbeiro.");
-                return;
-            }
-            if (!newPass) {
-                notify("Digite sua senha curta.");
-                return;
-            }
-
-            active.shopName = newShopName;
-            active.shopSlug = newShopSlug;
-            active.name = newName;
-            active.phone = newPhone;
-            active.password = newPass;
-            if (newAddress) active.address = newAddress;
-            state.exclusiveShopSlug = newShopSlug;
-            state.exclusiveBarberId = active.id;
-            state.barbers[state.currentIndex] = active;
-
-            persistState();
-            syncBarbersArrayToFirebase();
-            renderHome();
-            renderPartnerQuickMatches();
-            renderProfileBarberChooser();
-            renderAdminDashboard();
-            refreshBarberExclusiveLinkBox();
-            document.getElementById("barberAreaName").textContent = newName;
-            document.getElementById("addCutBarberLabel").textContent = newName;
-            document.getElementById("barberSavedCutsListOwner").textContent = newName;
-            document.getElementById("barberCombosOwnerLabel").textContent = newName;
-            document.getElementById("barberPricesOwnerLabel").textContent = newName;
-            notify(`Barbearia "${newShopName}" e dados de ${newName} salvos!`);
-        }
-
-        async function handleBarberProfilePhotoUpload(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-                const compressedDataUrl = await compressImageToDataUrl(file, 360, 0.78);
-                const barberIdx = state.currentIndex;
-                const active = normalizeBarber(state.barbers[barberIdx]);
-                active.photo = compressedDataUrl;
-                active.photoUpdatedAt = Date.now();
-                active.carouselPhotoSet = true;
-                state.barbers[barberIdx] = active;
-
-                persistState();
-                syncBarberPhotoToFirebase(barberIdx, active);
-
-                document.getElementById("barberAreaPhotoPreview").src = getBarberPhotoUrl(active);
-                refreshCarouselPhotoBoxState(active);
-                renderHome();
-                renderPartnerQuickMatches();
-                renderAdminDashboard();
-                notify(`Foto de perfil de ${active.name} salva no carrossel!`);
-            } catch (err) {
-                notify("Não foi possível carregar a foto. Tente outra imagem.");
-            }
-        }
-
-        function syncFinishClientSelection() {
-            const selVal = document.getElementById("finishClientSelect").value;
-            if (!selVal) return;
-            if (selVal.startsWith("client::")) {
-                const cName = decodeURIComponent(selVal.replace("client::", ""));
-                const existing = state.clientCuts.find(c => (c.clientName || "").trim().toLowerCase() === cName.toLowerCase());
-                if (existing) {
-                    finishCutPhotosDraft = (Array.isArray(existing.photos) && existing.photos.length ? existing.photos : (existing.photo ? [existing.photo] : [])).slice(0, 4);
-                    finishCutVideoDraft = existing.video || "";
-                } else {
-                    finishCutPhotosDraft = [];
-                    finishCutVideoDraft = "";
-                }
-                renderFinishCutClusterPreview();
-                return;
-            }
-
-            const appt = state.appointments.find(a => a.id === selVal);
-            if (!appt) return;
-            const existing = state.clientCuts.find(
-                c => (c.clientName || "").trim().toLowerCase() === (appt.clientName || "").trim().toLowerCase()
-            );
-            if (existing) {
-                finishCutPhotosDraft = (Array.isArray(existing.photos) && existing.photos.length ? existing.photos : (existing.photo ? [existing.photo] : [])).slice(0, 4);
-                finishCutVideoDraft = existing.video || "";
-            } else {
-                finishCutPhotosDraft = [];
-                finishCutVideoDraft = "";
-            }
-            renderFinishCutClusterPreview();
-        }
-
-        async function handleFinishCutPhotosUpload(event) {
-            const files = Array.from(event.target.files || []);
-            if (!files.length) return;
-            try {
-                const combined = [...finishCutPhotosDraft];
-                for (const f of files) {
-                    if (combined.length >= 4) break;
-                    combined.push(await compressImageToDataUrl(f, 380, 0.76));
-                }
-                finishCutPhotosDraft = combined.slice(0, 4);
-                renderFinishCutClusterPreview();
-                notify(`${finishCutPhotosDraft.length} foto(s) pronta(s)!`);
-            } catch (err) {
-                notify("Não foi possível carregar uma das fotos.");
-            }
-        }
-
-        async function handleFinishCutVideoUpload(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-                finishCutVideoDraft = await readVideoFileAsDataUrl(file);
-                renderFinishCutClusterPreview();
-                notify("Mini vídeo carregado dentro da pasta!");
-            } catch (err) {
-                notify(err.message || "Não foi possível carregar o vídeo.");
-            }
-        }
-
-        function renderFinishCutClusterPreview() {
-            const el = document.getElementById("finishCutClusterPreview");
-            if (!el) return;
-            if (!finishCutPhotosDraft.length && !finishCutVideoDraft) {
-                el.innerHTML = "";
-                return;
-            }
-            el.innerHTML = buildFourPhotosAndMiddleVideoHtml(finishCutPhotosDraft, finishCutVideoDraft, false, "Prévia do corte");
-        }
-
-        function saveFinishedCutForClient() {
-            const active = currentBarber();
-            const selVal = document.getElementById("finishClientSelect").value;
-            if (!selVal) {
-                notify("Escolha o cliente na lista.");
-                return;
-            }
-            if (!finishCutPhotosDraft.length && !finishCutVideoDraft) {
-                notify("Tire ou escolha pelo menos 1 foto ou mini vídeo do corte.");
-                return;
-            }
-
-            let clientName = "";
-            let phone = "";
-            let itemsLabel = "Corte";
-            let total = 0;
-            let date = new Date().toISOString().split("T")[0];
-
-            if (selVal.startsWith("client::")) {
-                clientName = decodeURIComponent(selVal.replace("client::", ""));
-                const clRec = getBarberClients(active.id).find(c => c.name.toLowerCase() === clientName.toLowerCase());
-                phone = clRec?.phone || "";
-            } else {
-                const appt = state.appointments.find(a => a.id === selVal);
-                if (!appt) {
-                    notify("Agendamento não encontrado.");
-                    return;
-                }
-                clientName = appt.clientName;
-                phone = appt.phone || "";
-                itemsLabel = appt.itemsLabel || "Corte";
-                total = Number(appt.total || 0);
-                date = appt.date || date;
-                appt.status = "cortado";
-                if (db && appt.id) db.ref(`appointments/${appt.id}`).update({ status: "cortado" }).catch(() => {});
-            }
-
-            const existingIdx = state.clientCuts.findIndex(
-                c => (c.clientName || "").trim().toLowerCase() === clientName.trim().toLowerCase() && c.barberId === active.id
-            );
-
-            const photosCopy = finishCutPhotosDraft.slice(0, 4);
-            const record = {
-                id: existingIdx >= 0 ? state.clientCuts[existingIdx].id : ("cut_" + Date.now()),
-                clientName,
-                phone,
-                barberId: active.id,
-                barberName: active.name,
-                itemsLabel: existingIdx >= 0 ? (state.clientCuts[existingIdx].itemsLabel || itemsLabel) : itemsLabel,
-                total: existingIdx >= 0 ? state.clientCuts[existingIdx].total : total,
-                date,
-                photos: photosCopy,
-                photo: photosCopy[0] || "",
-                video: finishCutVideoDraft || (existingIdx >= 0 ? state.clientCuts[existingIdx].video : "") || ""
-            };
-
-            if (existingIdx >= 0) {
-                state.clientCuts[existingIdx] = record;
-            } else {
-                state.clientCuts.unshift(record);
-            }
-
-            finishCutPhotosDraft = [];
-            finishCutVideoDraft = "";
-            document.getElementById("finishCutPhotosInput").value = "";
-            document.getElementById("finishCutVideoInput").value = "";
-            document.getElementById("finishCutClusterPreview").innerHTML = "";
-
-            persistState();
-            if (db) db.ref(`clientCuts/${record.id}`).set(record);
-
-            renderSelectedBarberDetailCard();
-            renderAppointmentsSections();
-            renderBarberAreaClientCutsManager();
-            renderClientCutsHistory();
-            renderSelfClientProfileView();
-            renderAdminDashboard();
-            notify(`Corte de ${clientName} marcado como cortado e enviado à vista!`);
-        }
-
-        function triggerReplaceSlotPhoto(cutId, slotIndex) {
-            pendingSlotReplaceTarget = { cutId, slotIndex };
+        function triggerPhotoSlotReplace(sourceType, itemId, photoIndex) {
+            pendingSlotReplaceTarget = { sourceType, itemId, photoIndex };
             const inp = document.getElementById("slotPhotoReplaceInput");
             if (inp) {
                 inp.value = "";
@@ -6217,128 +6111,400 @@
         async function handleSlotPhotoReplaceSelected(event) {
             const file = event.target.files?.[0];
             if (!file || !pendingSlotReplaceTarget) return;
-            const { cutId, slotIndex } = pendingSlotReplaceTarget;
+            const { sourceType, itemId, photoIndex } = pendingSlotReplaceTarget;
             pendingSlotReplaceTarget = null;
 
             try {
-                const newPhotoData = await compressImageToDataUrl(file, 380, 0.76);
-                const cut = state.clientCuts.find(c => c.id === cutId);
-                if (!cut) return;
+                const compressed = await compressImageToDataUrl(file, 380, 0.76);
+                const list = sourceType === "barberCut" ? state.barberCuts : state.clientCuts;
+                const item = list.find(x => x.id === itemId);
+                if (!item) return;
 
-                const photos = Array.isArray(cut.photos) ? [...cut.photos] : (cut.photo ? [cut.photo] : []);
-                photos[slotIndex] = newPhotoData;
-                const cleaned = photos.filter(Boolean).slice(0, 4);
-                cut.photos = cleaned;
-                cut.photo = cleaned[0] || "";
+                const photos = Array.isArray(item.photos) && item.photos.length
+                    ? item.photos.slice(0, 4)
+                    : (item.photo ? [item.photo] : []);
+
+                photos[photoIndex] = compressed;
+                item.photos = photos;
+                item.photo = photos[0] || "";
 
                 persistState();
-                if (db && cut.id) {
-                    db.ref(`clientCuts/${cut.id}`).update({ photos: cut.photos, photo: cut.photo });
+                if (db) {
+                    const refPath = sourceType === "barberCut" ? `barberCuts/${item.id}` : `clientCuts/${item.id}`;
+                    db.ref(refPath).update({ photos: item.photos, photo: item.photo });
                 }
 
-                renderSelectedBarberDetailCard();
+                renderHome();
+                renderBarberAreaSavedCutsList();
                 renderBarberAreaClientCutsManager();
                 renderClientCutsHistory();
                 renderSelfClientProfileView();
                 renderAdminDashboard();
-                notify("Foto atualizada!");
+                notify(`Foto ${photoIndex + 1} atualizada!`);
             } catch (err) {
                 notify("Não foi possível trocar a foto.");
             }
         }
 
-        function deleteSingleSlotPhoto(cutId, slotIndex) {
-            const cut = state.clientCuts.find(c => c.id === cutId);
-            if (!cut) return;
-            const photos = Array.isArray(cut.photos) ? [...cut.photos] : (cut.photo ? [cut.photo] : []);
-            photos.splice(slotIndex, 1);
-            cut.photos = photos;
-            cut.photo = photos[0] || "";
+        function deleteSinglePhotoFromCut(sourceType, itemId, photoIndex) {
+            const list = sourceType === "barberCut" ? state.barberCuts : state.clientCuts;
+            const item = list.find(x => x.id === itemId);
+            if (!item) return;
 
-            if (!cut.photos.length && !cut.video) {
-                state.clientCuts = state.clientCuts.filter(c => c.id !== cutId);
+            const photos = Array.isArray(item.photos) && item.photos.length
+                ? item.photos.slice(0, 4)
+                : (item.photo ? [item.photo] : []);
+
+            photos.splice(photoIndex, 1);
+            item.photos = photos;
+            item.photo = photos[0] || "";
+
+            if (!item.photos.length && !item.video) {
+                if (sourceType === "barberCut") {
+                    state.barberCuts = state.barberCuts.filter(x => x.id !== itemId);
+                } else {
+                    state.clientCuts = state.clientCuts.filter(x => x.id !== itemId);
+                }
                 persistState();
-                if (db) db.ref(`clientCuts/${cutId}`).remove();
+                if (db) {
+                    const refPath = sourceType === "barberCut" ? `barberCuts/${itemId}` : `clientCuts/${itemId}`;
+                    db.ref(refPath).remove();
+                }
             } else {
                 persistState();
-                if (db && cut.id) {
-                    db.ref(`clientCuts/${cut.id}`).update({ photos: cut.photos, photo: cut.photo });
+                if (db) {
+                    const refPath = sourceType === "barberCut" ? `barberCuts/${item.id}` : `clientCuts/${item.id}`;
+                    db.ref(refPath).update({ photos: item.photos, photo: item.photo });
                 }
             }
 
-            renderSelectedBarberDetailCard();
+            renderHome();
+            renderBarberAreaSavedCutsList();
             renderBarberAreaClientCutsManager();
             renderClientCutsHistory();
             renderSelfClientProfileView();
             renderAdminDashboard();
-            notify("Foto apagada!");
+            notify(`Foto ${photoIndex + 1} apagada!`);
         }
 
-        function renderBarberAreaClientCutsManager() {
-            const box = document.getElementById("barberAreaClientCutsManager");
-            if (!box) return;
-            const active = currentBarber();
-            const list = state.clientCuts.filter(c => c.barberId === active.id);
+        function deleteEntireCutRecord(sourceType, itemId) {
+            if (sourceType === "barberCut") {
+                state.barberCuts = state.barberCuts.filter(x => x.id !== itemId);
+                persistState();
+                if (db) db.ref(`barberCuts/${itemId}`).remove();
+            } else {
+                state.clientCuts = state.clientCuts.filter(x => x.id !== itemId);
+                persistState();
+                if (db) db.ref(`clientCuts/${itemId}`).remove();
+            }
 
-            if (!list.length) {
-                box.innerHTML = `<div style="font-size:0.74rem; color:#bbb;">Nenhuma foto de corte de cliente salva ainda.</div>`;
+            renderHome();
+            renderBarberAreaSavedCutsList();
+            renderBarberAreaClientCutsManager();
+            renderClientCutsHistory();
+            renderSelfClientProfileView();
+            renderAdminDashboard();
+            notify("Corte apagado!");
+        }
+
+        /* ==================== ÁREA DO BARBEIRO ==================== */
+        function openBarberArea() {
+            const b = normalizeBarber(currentBarber());
+            const idx = state.barbers.findIndex(item => item.id === b.id);
+            if (idx >= 0) state.currentIndex = idx;
+
+            document.getElementById("barberAreaName").textContent = b.name;
+            document.getElementById("addCutBarberLabel").textContent = b.name;
+            document.getElementById("barberCombosOwnerLabel").textContent = b.name;
+            document.getElementById("barberPricesOwnerLabel").textContent = b.name;
+            document.getElementById("barberShopNameInput").value = b.shopName || "Barbearia";
+            document.getElementById("barberAddressInput").value = b.address || "";
+            document.getElementById("barberProfileNameInput").value = b.name;
+            document.getElementById("barberWhatsappInput").value = b.phone || "";
+            document.getElementById("barberCustomPasswordInput").value = b.password || BARBER_DEFAULT_PASSWORD;
+            document.getElementById("barberAreaPixInput").value = b.pixKey || "";
+
+            updateBarberGpsReadout(b);
+            refreshBarberExclusiveLinkBox();
+            refreshBarberClientInviteBox();
+            renderBgPresetCards("barberAreaBgPresetsGrid", b.bgId, "selectCurrentBarberBg");
+
+            const photoUrl = getBarberPhotoUrl(b);
+            document.getElementById("barberAreaPhotoPreview").src = photoUrl;
+            document.getElementById("barberCarouselOkThumb").src = photoUrl;
+            document.getElementById("barberProfilePhotoInput").value = "";
+            syncCarouselPhotoBarVisibility(Boolean(b.carouselPhotoSet));
+
+            document.getElementById("newBarberCutTitle").value = "";
+            document.getElementById("newBarberCutPrice").value = "";
+            document.getElementById("newBarberCutPhotosInput").value = "";
+            document.getElementById("newBarberCutVideoInput").value = "";
+            newBarberCutPhotosDraft = [];
+            newBarberCutVideoDraft = "";
+            renderNewBarberCutDraftCluster();
+
+            document.getElementById("finishCutPhotosInput").value = "";
+            document.getElementById("finishCutVideoInput").value = "";
+            finishCutPhotosDraft = [];
+            finishCutVideoDraft = "";
+            renderFinishCutDraftCluster();
+
+            populateFinishClientSelect();
+            renderBarberClientsAndAppointments();
+            renderBarberAreaSavedCutsList();
+            renderBarberAreaClientCutsManager();
+            renderBarberCombosAndPricesEditor();
+
+            document.getElementById("barberAreaModal").style.display = "flex";
+        }
+
+        function syncCarouselPhotoBarVisibility(isDone) {
+            const box = document.getElementById("barberCarouselUploadBox");
+            const okLine = document.getElementById("barberCarouselOkLine");
+            if (!box || !okLine) return;
+            if (isDone) {
+                box.style.display = "none";
+                okLine.style.display = "flex";
+            } else {
+                box.style.display = "flex";
+                okLine.style.display = "none";
+            }
+        }
+
+        function reopenCarouselPhotoUploader() {
+            syncCarouselPhotoBarVisibility(false);
+        }
+
+        function saveBarberNameAndPassword() {
+            const active = normalizeBarber(currentBarber());
+            const idx = state.barbers.findIndex(b => b.id === active.id);
+            if (idx < 0) return;
+
+            const newShopName = (document.getElementById("barberShopNameInput").value || "").trim() || "Barbearia";
+            const newAddress = (document.getElementById("barberAddressInput").value || "").trim() || active.address;
+            const newName = document.getElementById("barberProfileNameInput").value.trim();
+            const newPhone = document.getElementById("barberWhatsappInput").value.trim();
+            const newPass = document.getElementById("barberCustomPasswordInput").value.trim();
+            const chosenBgId = getBgPresetById(active.bgId).id;
+
+            if (!newName) {
+                notify("Digite o nome de exibição do barbeiro.");
                 return;
             }
 
-            box.innerHTML = list.map(c => {
-                const photos = (Array.isArray(c.photos) && c.photos.length ? c.photos : (c.photo ? [c.photo] : [])).slice(0, 4);
-                return `
-                    <div class="appt-item" style="margin-bottom:10px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                            <strong>${c.clientName} — ${c.itemsLabel || "Corte"}</strong>
-                            <button type="button" class="btn-mini-del" onclick="deleteClientCutRecord('${c.id}')">Apagar Corte</button>
-                        </div>
-                        <div style="font-size:0.68rem; color:#ccc; margin-top:2px;">${formatDateBr(c.date)} • ${photos.length} foto(s)${c.video ? " • + Vídeo" : ""}</div>
-                        <div class="photo-slot-manage-grid">
-                            ${photos.map((pSrc, idx) => `
-                                <div class="photo-slot-manage-card">
-                                    <img src="${pSrc}" alt="Foto ${idx + 1}" onclick="openSinglePhotoZoom(this.src, '${c.clientName} - Foto ${idx + 1}')">
-                                    <div style="display:flex; gap:3px;">
-                                        <button type="button" class="btn-mini-edit" style="flex:1; padding:4px; font-size:0.64rem;" onclick="triggerReplaceSlotPhoto('${c.id}', ${idx})">Editar</button>
-                                        <button type="button" class="btn-mini-del" style="flex:1; padding:4px; font-size:0.64rem;" onclick="deleteSingleSlotPhoto('${c.id}', ${idx})">Apagar</button>
-                                    </div>
-                                </div>
-                            `).join("")}
-                        </div>
-                    </div>
-                `;
-            }).join("");
+            const oldName = active.name;
+            const newShopSlug = slugifyShopName(newShopName);
+
+            state.barbers[idx].shopName = newShopName;
+            state.barbers[idx].shopSlug = newShopSlug;
+            state.barbers[idx].address = newAddress;
+            state.barbers[idx].bgId = chosenBgId;
+            state.barbers[idx].name = newName;
+            state.barbers[idx].phone = newPhone;
+            if (newPass) state.barbers[idx].password = newPass;
+
+            state.appointments.forEach(a => {
+                if (a.barberId === active.id) {
+                    a.barberName = newName;
+                    a.shopName = newShopName;
+                }
+            });
+            state.clientCuts.forEach(c => {
+                if (c.barberId === active.id) c.barberName = newName;
+            });
+            state.barberCuts.forEach(c => {
+                if (c.barberId === active.id) c.barberName = newName;
+            });
+
+            if (state.exclusiveShopSlug) {
+                state.exclusiveShopSlug = newShopSlug;
+            }
+
+            persistState();
+            syncBarbersArrayToFirebase();
+            renderHome();
+            renderPartnerQuickMatches();
+            renderProfileBarberChooser();
+            renderBarberClientsAndAppointments();
+            renderAdminDashboard();
+            refreshBarberExclusiveLinkBox();
+            refreshBarberClientInviteBox();
+
+            document.getElementById("barberAreaName").textContent = newName;
+            document.getElementById("addCutBarberLabel").textContent = newName;
+            document.getElementById("barberCombosOwnerLabel").textContent = newName;
+            document.getElementById("barberPricesOwnerLabel").textContent = newName;
+            updateBarberGpsReadout(state.barbers[idx]);
+
+            notify(`Barbearia "${newShopName}" e perfil de ${oldName !== newName ? oldName + " → " + newName : newName} salvos!`);
         }
 
-        function deleteClientCutRecord(cutId) {
-            state.clientCuts = state.clientCuts.filter(c => c.id !== cutId);
+        async function handleBarberProfilePhotoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const compressedPhoto = await compressImageToDataUrl(file, 360, 0.75);
+                const idx = state.barbers.findIndex(b => b.id === currentBarber().id);
+                if (idx >= 0) {
+                    const updatedBarber = normalizeBarber(state.barbers[idx]);
+                    updatedBarber.photo = compressedPhoto;
+                    updatedBarber.photoUpdatedAt = Date.now();
+                    updatedBarber.carouselPhotoSet = true;
+                    state.barbers[idx] = updatedBarber;
+
+                    persistState();
+                    syncBarberPhotoToFirebase(idx, updatedBarber);
+                    syncBarbersArrayToFirebase();
+
+                    const freshUrl = getBarberPhotoUrl(updatedBarber);
+                    document.getElementById("barberAreaPhotoPreview").src = freshUrl;
+                    document.getElementById("barberCarouselOkThumb").src = freshUrl;
+                    syncCarouselPhotoBarVisibility(true);
+
+                    renderCarouselCards();
+                    renderNearbyBarbersAndMap();
+                    renderPartnerQuickMatches();
+                    renderAdminDashboard();
+                    notify("Foto de perfil do barbeiro salva!");
+                }
+            } catch (err) {
+                notify("Não foi possível carregar a foto.");
+            }
+        }
+
+        function populateFinishClientSelect() {
+            const sel = document.getElementById("finishClientSelect");
+            if (!sel) return;
+            const active = currentBarber();
+            const names = new Set();
+
+            state.appointments
+                .filter(a => a.barberId === active.id)
+                .forEach(a => {
+                    if (a.clientName) names.add(a.clientName.trim());
+                });
+
+            state.clientProfiles.forEach(p => {
+                if (p.name) names.add(p.name.trim());
+            });
+
+            const list = Array.from(names);
+            sel.innerHTML = `<option value="">Selecione o cliente</option>` +
+                list.map(n => `<option value="${n}">${n}</option>`).join("");
+        }
+
+        function syncFinishClientSelection() {
+            const name = document.getElementById("finishClientSelect")?.value || "";
+            if (name) {
+                state.activeClientName = name;
+                persistState();
+            }
+        }
+
+        async function handleFinishCutPhotosUpload(event) {
+            const files = Array.from(event.target.files || []).slice(0, 4);
+            if (!files.length) return;
+            try {
+                const compressed = [];
+                for (const f of files) {
+                    compressed.push(await compressImageToDataUrl(f, 380, 0.76));
+                }
+                finishCutPhotosDraft = compressed;
+                renderFinishCutDraftCluster();
+                notify(`${compressed.length} foto(s) pronta(s) para o corte!`);
+            } catch (err) {
+                notify("Erro ao carregar fotos do corte.");
+            }
+        }
+
+        async function handleFinishCutVideoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                finishCutVideoDraft = await readVideoFileAsDataUrl(file);
+                renderFinishCutDraftCluster();
+                notify("Vídeo de até 10s carregado na pasta do meio!");
+            } catch (err) {
+                event.target.value = "";
+                notify(err.message || "Vídeo inválido (use até 10s).");
+            }
+        }
+
+        function renderFinishCutDraftCluster() {
+            const el = document.getElementById("finishCutClusterPreview");
+            if (!el) return;
+            if (!finishCutPhotosDraft.length && !finishCutVideoDraft) {
+                el.innerHTML = "";
+                return;
+            }
+            el.innerHTML = buildFourPhotosAndMiddleFolderHtml(finishCutPhotosDraft, finishCutVideoDraft, "draft_finish_cluster");
+            bindClusterInteractions(el, finishCutPhotosDraft, finishCutVideoDraft, "Prévia do Corte");
+        }
+
+        function saveFinishedCutForClient() {
+            const clientName = document.getElementById("finishClientSelect").value.trim();
+            if (!clientName) {
+                notify("Marque o cliente para enviar à vista na galeria dele.");
+                return;
+            }
+            if (!finishCutPhotosDraft.length && !finishCutVideoDraft) {
+                notify("Envie pelo menos 1 foto ou vídeo de até 10s do corte.");
+                return;
+            }
+
+            const active = currentBarber();
+            const matchingAppt = state.appointments.find(
+                a => a.barberId === active.id && (a.clientName || "").trim().toLowerCase() === clientName.toLowerCase()
+            );
+
+            const photos = finishCutPhotosDraft.slice(0, 4);
+            const cutRecord = {
+                id: "cut_" + Date.now(),
+                clientName,
+                phone: matchingAppt?.phone || "",
+                barberId: active.id,
+                barberName: active.name,
+                itemsLabel: matchingAppt?.itemsLabel || "Corte Finalizado",
+                total: Number(matchingAppt?.total || 0),
+                date: matchingAppt?.date || new Date().toISOString().split("T")[0],
+                photos,
+                photo: photos[0] || "",
+                video: finishCutVideoDraft || ""
+            };
+
+            state.clientCuts.unshift(cutRecord);
+            state.activeClientName = clientName;
+            state.clientRegCompletedOnDevice = true;
             persistState();
-            if (db) db.ref(`clientCuts/${cutId}`).remove();
+            if (db) db.ref(`clientCuts/${cutRecord.id}`).set(cutRecord);
+
+            finishCutPhotosDraft = [];
+            finishCutVideoDraft = "";
+            document.getElementById("finishCutPhotosInput").value = "";
+            document.getElementById("finishCutVideoInput").value = "";
+            renderFinishCutDraftCluster();
             renderSelectedBarberDetailCard();
             renderBarberAreaClientCutsManager();
             renderClientCutsHistory();
             renderSelfClientProfileView();
             renderAdminDashboard();
-            notify("Corte do cliente apagado!");
+
+            notify(`Corte colocado à vista na galeria de ${clientName}!`);
         }
 
         async function handleNewBarberCutPhotosUpload(event) {
-            const files = Array.from(event.target.files || []);
+            const files = Array.from(event.target.files || []).slice(0, 4);
             if (!files.length) return;
             try {
-                const combined = [...newBarberCutPhotosDraft];
+                const compressed = [];
                 for (const f of files) {
-                    if (combined.length >= 4) break;
-                    combined.push(await compressImageToDataUrl(f, 380, 0.76));
+                    compressed.push(await compressImageToDataUrl(f, 380, 0.76));
                 }
-                newBarberCutPhotosDraft = combined.slice(0, 4);
-                const preview = document.getElementById("newBarberCutClusterPreview");
-                if (preview) {
-                    preview.innerHTML = buildFourPhotosAndMiddleVideoHtml(newBarberCutPhotosDraft, newBarberCutVideoDraft, false, "Prévia do corte");
-                }
-                notify(`${newBarberCutPhotosDraft.length} foto(s) carregada(s)!`);
+                newBarberCutPhotosDraft = compressed;
+                renderNewBarberCutDraftCluster();
+                notify(`${compressed.length} foto(s) adicionada(s) ao corte!`);
             } catch (err) {
-                notify("Não foi possível carregar a foto.");
+                notify("Erro ao carregar fotos.");
             }
         }
 
@@ -6347,43 +6513,48 @@
             if (!file) return;
             try {
                 newBarberCutVideoDraft = await readVideoFileAsDataUrl(file);
-                const preview = document.getElementById("newBarberCutClusterPreview");
-                if (preview) {
-                    preview.innerHTML = buildFourPhotosAndMiddleVideoHtml(newBarberCutPhotosDraft, newBarberCutVideoDraft, false, "Prévia do corte");
-                }
-                notify("Mini vídeo carregado dentro da pasta!");
+                renderNewBarberCutDraftCluster();
+                notify("Vídeo de até 10s carregado na pasta do meio!");
             } catch (err) {
-                notify(err.message || "Não foi possível carregar o vídeo.");
+                event.target.value = "";
+                notify(err.message || "Vídeo inválido (use até 10s).");
             }
+        }
+
+        function renderNewBarberCutDraftCluster() {
+            const el = document.getElementById("newBarberCutClusterPreview");
+            if (!el) return;
+            if (!newBarberCutPhotosDraft.length && !newBarberCutVideoDraft) {
+                el.innerHTML = "";
+                return;
+            }
+            el.innerHTML = buildFourPhotosAndMiddleFolderHtml(newBarberCutPhotosDraft, newBarberCutVideoDraft, "draft_barber_cut_cluster");
+            bindClusterInteractions(el, newBarberCutPhotosDraft, newBarberCutVideoDraft, "Prévia do Corte");
         }
 
         function addBarberShowcaseCut() {
             const active = currentBarber();
             const title = document.getElementById("newBarberCutTitle").value.trim();
-            const price = Number(document.getElementById("newBarberCutPrice").value);
+            const price = Number(document.getElementById("newBarberCutPrice").value || 0);
 
             if (!title) {
-                notify("Digite o nome do corte ou procedimento.");
-                return;
-            }
-            if (!Number.isFinite(price) || price < 0) {
-                notify("Digite um valor válido em R$.");
+                notify("Digite o nome do corte.");
                 return;
             }
             if (!newBarberCutPhotosDraft.length && !newBarberCutVideoDraft) {
-                notify("Escolha pelo menos 1 foto ou mini vídeo do corte.");
+                notify("Adicione pelo menos 1 foto ou vídeo de até 10s do corte.");
                 return;
             }
 
-            const photosCopy = newBarberCutPhotosDraft.slice(0, 4);
+            const photos = newBarberCutPhotosDraft.slice(0, 4);
             const item = {
                 id: "bcut_" + Date.now(),
                 barberId: active.id,
                 barberName: active.name,
                 title,
-                price,
-                photos: photosCopy,
-                photo: photosCopy[0] || "",
+                price: Number.isFinite(price) && price >= 0 ? price : 0,
+                photos,
+                photo: photos[0] || "",
                 video: newBarberCutVideoDraft || ""
             };
 
@@ -6395,14 +6566,14 @@
             document.getElementById("newBarberCutPrice").value = "";
             document.getElementById("newBarberCutPhotosInput").value = "";
             document.getElementById("newBarberCutVideoInput").value = "";
-            document.getElementById("newBarberCutClusterPreview").innerHTML = "";
             newBarberCutPhotosDraft = [];
             newBarberCutVideoDraft = "";
+            renderNewBarberCutDraftCluster();
 
             const banner = document.getElementById("barberCutSavedBanner");
             if (banner) {
+                banner.textContent = `✓ Foto "${title}" salva e já disponível na galeria de ${active.name}!`;
                 banner.style.display = "block";
-                banner.textContent = `✓ Foto "${title}" salva na lista de ${active.name}!`;
             }
 
             renderHome();
@@ -6414,130 +6585,183 @@
         }
 
         function renderBarberAreaSavedCutsList() {
-            const box = document.getElementById("barberAreaSavedCutsList");
-            const countEl = document.getElementById("barberSavedCutsListCount");
-            const ownerEl = document.getElementById("barberSavedCutsListOwner");
-            if (!box) return;
-
             const active = currentBarber();
-            if (ownerEl) ownerEl.textContent = active.name;
-            const list = state.barberCuts.filter(c => c.barberId === active.id);
-            if (countEl) countEl.textContent = String(list.length);
+            const listEl = document.getElementById("barberAreaSavedCutsList");
+            const ownerEl = document.getElementById("barberSavedCutsListOwner");
+            const countEl = document.getElementById("barberSavedCutsListCount");
+            if (!listEl) return;
 
-            if (!list.length) {
-                box.innerHTML = `<div style="font-size:0.74rem; color:#bbb;">Nenhuma foto salva para ${active.name} ainda.</div>`;
+            const cuts = state.barberCuts.filter(c => c.barberId === active.id);
+            if (ownerEl) ownerEl.textContent = active.name;
+            if (countEl) countEl.textContent = String(cuts.length);
+
+            if (!cuts.length) {
+                listEl.innerHTML = `<div style="font-size:0.74rem; color:#bbb;">Nenhuma foto salva na galeria de ${active.name} ainda.</div>`;
                 return;
             }
 
-            box.innerHTML = list.map(c => {
+            listEl.innerHTML = cuts.map(c => {
                 const photos = (Array.isArray(c.photos) && c.photos.length ? c.photos : (c.photo ? [c.photo] : [])).slice(0, 4);
-                const thumb = photos[0] || "icon-192.png";
+                const priceVal = Number(c.price || 0);
                 return `
-                    <div class="client-clickable-row" style="cursor:default;">
-                        <div style="display:flex; align-items:center; gap:8px; flex:1;">
-                            <img src="${thumb}" alt="${c.title}" class="saved-client-avatar" style="border-radius:8px; width:42px; height:42px;" onclick="openSinglePhotoZoom(this.src, '${c.title.replace(/'/g, "\\'")}')">
-                            <div>
-                                <strong>${c.title}</strong>
-                                <div style="font-size:0.7rem; color:#e5b832;">R$ ${Number(c.price).toFixed(2).replace(".", ",")} • ${photos.length} foto(s)${c.video ? " • + Vídeo" : ""}</div>
-                            </div>
+                    <div class="appt-item">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                            <strong>${c.title}</strong>
+                            <span style="color:#e5b832; font-weight:700;">R$ ${priceVal.toFixed(2).replace(".", ",")}</span>
                         </div>
-                        <button type="button" class="btn-mini-del" onclick="deleteBarberShowcaseCut('${c.id}')">Apagar</button>
+                        <div class="photo-slot-manage-grid">
+                            ${photos.map((src, idx) => `
+                                <div class="photo-slot-manage-card">
+                                    <img src="${src}" alt="${c.title} ${idx + 1}" onclick="openSinglePhotoZoom(this.src, '${c.title.replace(/'/g, "\\'")} (${idx + 1})', '${c.title.replace(/'/g, "\\'")}', '${active.id}')">
+                                    <div style="display:flex; gap:3px;">
+                                        <button type="button" class="btn-mini-edit" style="flex:1; padding:4px 2px; font-size:0.62rem;" onclick="triggerPhotoSlotReplace('barberCut', '${c.id}', ${idx})">Trocar</button>
+                                        <button type="button" class="btn-mini-del" style="flex:1; padding:4px 2px; font-size:0.62rem;" onclick="deleteSinglePhotoFromCut('barberCut', '${c.id}', ${idx})">Apagar</button>
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>
+                        <div style="margin-top:6px;">
+                            <button type="button" class="btn-mini-del" style="width:100%;" onclick="deleteEntireCutRecord('barberCut', '${c.id}')">🗑️ Apagar Corte Inteiro</button>
+                        </div>
                     </div>
                 `;
             }).join("");
         }
 
-        function deleteBarberShowcaseCut(cutId) {
-            state.barberCuts = state.barberCuts.filter(c => c.id !== cutId);
-            persistState();
-            if (db) db.ref(`barberCuts/${cutId}`).remove();
-            renderHome();
-            renderBarberAreaSavedCutsList();
-            renderBarberShowcaseCuts();
-            renderClientCutsHistory();
-            renderAdminDashboard();
-            notify("Corte apagado!");
+        function renderBarberAreaClientCutsManager() {
+            const active = currentBarber();
+            const listEl = document.getElementById("barberAreaClientCutsManager");
+            if (!listEl) return;
+
+            const cuts = state.clientCuts.filter(c => c.barberId === active.id);
+            if (!cuts.length) {
+                listEl.innerHTML = `<div style="font-size:0.74rem; color:#bbb;">Nenhuma foto de corte de cliente salva para ${active.name}.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = cuts.map(c => {
+                const photos = (Array.isArray(c.photos) && c.photos.length ? c.photos : (c.photo ? [c.photo] : [])).slice(0, 4);
+                return `
+                    <div class="appt-item">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                            <strong>${c.clientName || "Cliente"} — ${c.itemsLabel || "Corte"}</strong>
+                            <span style="font-size:0.7rem; color:#ccc;">${formatDateBr(c.date || "")}</span>
+                        </div>
+                        <div class="photo-slot-manage-grid">
+                            ${photos.map((src, idx) => `
+                                <div class="photo-slot-manage-card">
+                                    <img src="${src}" alt="Corte ${idx + 1}" onclick="openSinglePhotoZoom(this.src, '${(c.itemsLabel || "Corte").replace(/'/g, "\\'")} (${idx + 1})')">
+                                    <div style="display:flex; gap:3px;">
+                                        <button type="button" class="btn-mini-edit" style="flex:1; padding:4px 2px; font-size:0.62rem;" onclick="triggerPhotoSlotReplace('clientCut', '${c.id}', ${idx})">Trocar</button>
+                                        <button type="button" class="btn-mini-del" style="flex:1; padding:4px 2px; font-size:0.62rem;" onclick="deleteSinglePhotoFromCut('clientCut', '${c.id}', ${idx})">Apagar</button>
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>
+                        <div style="margin-top:6px;">
+                            <button type="button" class="btn-mini-del" style="width:100%;" onclick="deleteEntireCutRecord('clientCut', '${c.id}')">🗑️ Apagar Registro do Cliente</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
         }
 
         function renderBarberShowcaseCuts() {
-            const modalEl = document.getElementById("barberCutsShowcaseModal");
-            if (modalEl && modalEl.style.display === "flex") {
+            const modal = document.getElementById("barberCutsShowcaseModal");
+            if (modal && modal.style.display === "flex") {
                 openBarberCutsShowcaseModal();
             }
         }
 
         function savePixFromBarberArea() {
-            const pix = document.getElementById("barberAreaPixInput").value.trim();
-            if (!pix) {
-                notify("Digite uma chave Pix válida.");
-                return;
+            const active = currentBarber();
+            const idx = state.barbers.findIndex(b => b.id === active.id);
+            const val = document.getElementById("barberAreaPixInput").value.trim();
+            if (idx >= 0) {
+                state.barbers[idx].pixKey = val;
+                persistState();
+                syncBarbersArrayToFirebase();
+                renderAdminDashboard();
+                notify(`Chave Pix de ${active.name} salva!`);
             }
-            const active = normalizeBarber(currentBarber());
-            active.pixKey = pix;
-            state.barbers[state.currentIndex] = active;
-            persistState();
-            syncBarbersArrayToFirebase();
-            renderAdminDashboard();
-            notify(`Chave Pix de ${active.name} salva!`);
         }
 
         function renderBarberCombosAndPricesEditor() {
             const active = normalizeBarber(currentBarber());
-            const combosBox = document.getElementById("barberCombosEditorList");
-            const pricesBox = document.getElementById("barberPricesEditorList");
+            const combosList = document.getElementById("barberCombosEditorList");
+            const pricesList = document.getElementById("barberPricesEditorList");
 
-            combosBox.innerHTML = active.combos.map((c, idx) => `
-                <div class="price-edit-row">
-                    <input type="text" id="comboName_${idx}" value="${c.name}" aria-label="Nome do combo">
-                    <input type="number" id="comboPrice_${idx}" min="0" step="1" value="${c.price}" aria-label="Valor do combo">
-                </div>
-            `).join("");
-
-            pricesBox.innerHTML = SERVICE_BASE.map(s => {
-                const val = Number(active.prices[s.id] ?? s.defaultPrice);
-                return `
-                    <div class="price-edit-row">
-                        <span>${s.name}</span>
-                        <input type="number" id="srvPrice_${s.id}" min="0" step="1" value="${val}">
-                    </div>
+            combosList.innerHTML = "";
+            active.combos.forEach(c => {
+                const row = document.createElement("div");
+                row.className = "price-edit-row";
+                row.innerHTML = `
+                    <input type="text" data-combo-name="${c.id}" value="${c.name}" placeholder="Nome do combo">
+                    <input type="number" data-combo-price="${c.id}" min="0" step="1" value="${c.price}">
                 `;
-            }).join("");
+                combosList.appendChild(row);
+            });
+
+            pricesList.innerHTML = "";
+            SERVICE_BASE.forEach(s => {
+                const currentVal = active.prices[s.id] !== undefined ? active.prices[s.id] : s.defaultPrice;
+                const row = document.createElement("div");
+                row.className = "price-edit-row";
+                row.innerHTML = `
+                    <span>${s.name}</span>
+                    <input type="number" data-service-price="${s.id}" min="0" step="1" value="${currentVal}">
+                `;
+                pricesList.appendChild(row);
+            });
         }
 
         function saveBarberCombosAndPrices() {
             const active = normalizeBarber(currentBarber());
+            const idx = state.barbers.findIndex(b => b.id === active.id);
+            if (idx < 0) return;
 
-            SERVICE_BASE.forEach(s => {
-                const rawVal = Number(document.getElementById(`srvPrice_${s.id}`)?.value);
-                active.prices[s.id] = Number.isFinite(rawVal) && rawVal >= 0 ? rawVal : s.defaultPrice;
-            });
-
-            active.combos = active.combos.map((c, idx) => {
-                const nameInp = document.getElementById(`comboName_${idx}`)?.value.trim();
-                const rawPrice = Number(document.getElementById(`comboPrice_${idx}`)?.value);
+            const updatedCombos = active.combos.map((c, cIdx) => {
+                const nameInp = document.querySelector(`[data-combo-name="${c.id}"]`);
+                const priceInp = document.querySelector(`[data-combo-price="${c.id}"]`);
+                const defaultCombo = COMBO_BASE[cIdx] || c;
+                const newName = (nameInp ? nameInp.value.trim() : c.name) || defaultCombo.name;
+                const rawPrice = priceInp ? Number(priceInp.value) : Number(c.price);
                 return {
                     id: c.id,
-                    name: nameInp || c.name,
-                    price: Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : c.price
+                    name: newName,
+                    price: Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : defaultCombo.defaultPrice
                 };
             });
 
-            state.barbers[state.currentIndex] = active;
+            const updatedPrices = { ...active.prices };
+            SERVICE_BASE.forEach(s => {
+                const priceInp = document.querySelector(`[data-service-price="${s.id}"]`);
+                const rawPrice = priceInp ? Number(priceInp.value) : Number(updatedPrices[s.id]);
+                updatedPrices[s.id] = Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : s.defaultPrice;
+            });
+            updatedCombos.forEach(uc => {
+                updatedPrices[uc.id] = uc.price;
+            });
+
+            state.barbers[idx].combos = updatedCombos;
+            state.barbers[idx].prices = updatedPrices;
+
             persistState();
             syncBarbersArrayToFirebase();
             renderHome();
-            renderAdminDashboard();
-            notify(`Combos e valores de ${active.name} atualizados!`);
+            renderBarberCombosAndPricesEditor();
+            notify(`Combos e valores de ${active.name} salvos!`);
         }
 
-        /* ==================== COBRANÇA PIX E DINHEIRO ==================== */
+        /* ==================== COBRANÇA PIX & DINHEIRO ==================== */
         function openChargeModal(apptId) {
             const appt = state.appointments.find(a => a.id === apptId);
             if (!appt) return;
             state.activeChargeId = apptId;
             state.tempPhotoData = "";
+
             document.getElementById("chargeTitle").textContent = `Cobrança — ${appt.clientName}`;
-            document.getElementById("chargeAmountInput").value = Number(appt.total).toFixed(2);
+            document.getElementById("chargeAmountInput").value = Number(appt.total || 0).toFixed(2);
             document.getElementById("authenticPixPanel").style.display = "none";
             document.getElementById("afterPaymentCutPhotoBox").style.display = "none";
             document.getElementById("newCutPhotoPreview").style.display = "none";
@@ -6545,207 +6769,173 @@
             document.getElementById("chargeModal").style.display = "flex";
         }
 
-        function crc16Ccitt(str) {
+        function crc16Ccitt(payload) {
             let crc = 0xFFFF;
-            for (let i = 0; i < str.length; i++) {
-                crc ^= str.charCodeAt(i) << 8;
-                for (let j = 0; j < 8; j++) {
-                    if ((crc & 0x8000) !== 0) {
-                        crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
-                    } else {
-                        crc = (crc << 1) & 0xFFFF;
-                    }
+            for (let i = 0; i < payload.length; i++) {
+                crc ^= payload.charCodeAt(i) << 8;
+                for (let b = 0; b < 8; b++) {
+                    if (crc & 0x8000) crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+                    else crc = (crc << 1) & 0xFFFF;
                 }
             }
             return crc.toString(16).toUpperCase().padStart(4, "0");
         }
 
         function emvField(id, value) {
-            const len = String(value.length).padStart(2, "0");
-            return `${id}${len}${value}`;
+            const str = String(value);
+            return id + String(str.length).padStart(2, "0") + str;
         }
 
-        function buildAuthenticPixPayload(pixKey, amount, barberName, merchantCity = "SAO PAULO") {
-            const cleanKey = pixKey.trim();
+        function buildAuthenticPixPayload(pixKey, merchantName, city, amount, txid) {
+            const cleanKey = String(pixKey || "").trim();
             const gui = emvField("00", "br.gov.bcb.pix");
             const keyField = emvField("01", cleanKey);
             const merchantAccountInfo = emvField("26", gui + keyField);
 
             const mcc = emvField("52", "0000");
             const currency = emvField("53", "986");
-            const amountStr = Number(amount) > 0 ? Number(amount).toFixed(2) : "";
-            const txAmount = amountStr ? emvField("54", amountStr) : "";
+            const amtStr = Number(amount || 0).toFixed(2);
+            const txAmount = Number(amount || 0) > 0 ? emvField("54", amtStr) : "";
             const countryCode = emvField("58", "BR");
 
-            const cleanName = (barberName || "BARBEARIA")
+            const safeName = String(merchantName || "BARBEARIA")
                 .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-                .replace(/[^A-Za-z0-9 ]/g, "").trim().slice(0, 25) || "BARBEARIA";
-            const merchantName = emvField("59", cleanName);
-
-            const cleanCity = merchantCity
+                .replace(/[^A-Za-z0-9 ]/g, "").toUpperCase().slice(0, 25) || "BARBEARIA";
+            const safeCity = String(city || "SAO PAULO")
                 .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-                .replace(/[^A-Za-z0-9 ]/g, "").trim().slice(0, 15) || "SAO PAULO";
-            const cityField = emvField("60", cleanCity);
+                .replace(/[^A-Za-z0-9 ]/g, "").toUpperCase().slice(0, 15) || "SAO PAULO";
 
-            const txidField = emvField("62", emvField("05", "CORTEBARBA"));
+            const mName = emvField("59", safeName);
+            const mCity = emvField("60", safeCity);
+            const safeTxid = String(txid || "CORTE01").replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "CORTE01";
+            const addData = emvField("62", emvField("05", safeTxid));
 
-            const payloadWithoutCrc =
-                emvField("00", "01") +
-                emvField("01", "12") +
-                merchantAccountInfo +
-                mcc +
-                currency +
-                txAmount +
-                countryCode +
-                merchantName +
-                cityField +
-                txidField +
-                "6304";
-
-            return payloadWithoutCrc + crc16Ccitt(payloadWithoutCrc);
+            const bodyWithoutCrc = "000201" + merchantAccountInfo + mcc + currency + txAmount + countryCode + mName + mCity + addData + "6304";
+            return bodyWithoutCrc + crc16Ccitt(bodyWithoutCrc);
         }
 
         function generateAuthenticPixQr() {
             const appt = state.appointments.find(a => a.id === state.activeChargeId);
             if (!appt) return;
-            const barber = normalizeBarber(state.barbers.find(b => b.id === appt.barberId) || currentBarber());
-            const amount = Number(document.getElementById("chargeAmountInput").value || appt.total);
+            const barber = state.barbers.find(b => b.id === appt.barberId) || currentBarber();
+            const rawKey = (barber.pixKey || "").trim();
+            const amount = Number(document.getElementById("chargeAmountInput").value || appt.total || 0);
 
-            if (!barber.pixKey || !barber.pixKey.trim()) {
-                notify(`Cadastre a chave Pix de ${barber.name} na Área do Barbeiro primeiro.`);
+            if (!rawKey) {
+                notify("Cadastre a Chave Pix na Área do Barbeiro primeiro.");
+                return;
+            }
+            if (!(amount > 0)) {
+                notify("Informe um valor maior que R$ 0,00 para gerar o Pix.");
                 return;
             }
 
-            const pixCode = buildAuthenticPixPayload(barber.pixKey, amount, barber.name);
-            document.getElementById("pixDestInfo").textContent =
-                `Recebedor: ${barber.name} • Chave Pix: ${barber.pixKey} • Valor: R$ ${amount.toFixed(2).replace(".", ",")}`;
-            document.getElementById("authenticCopiaCola").textContent = pixCode;
+            appt.total = amount;
+            persistState();
+
+            const payload = buildAuthenticPixPayload(rawKey, `${barber.shopName || "Barbearia"} ${barber.name}`, "ITAQUAQUECETUBA", amount, appt.id);
+            document.getElementById("pixDestInfo").textContent = `Recebedor: ${barber.name} (${barber.shopName || "Barbearia"}) • Chave: ${rawKey} • R$ ${amount.toFixed(2).replace(".", ",")}`;
+            document.getElementById("authenticCopiaCola").textContent = payload;
 
             const qrBox = document.getElementById("authenticQrBox");
             qrBox.innerHTML = "";
-            new QRCode(qrBox, {
-                text: pixCode,
-                width: 176,
-                height: 176,
-                correctLevel: QRCode.CorrectLevel.M
-            });
-
+            if (window.QRCode) {
+                new QRCode(qrBox, {
+                    text: payload,
+                    width: 176,
+                    height: 176,
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
             document.getElementById("authenticPixPanel").style.display = "block";
             notify("QR Code Pix gerado!");
         }
 
         function copyAuthenticPix() {
-            const code = document.getElementById("authenticCopiaCola").textContent;
-            navigator.clipboard?.writeText(code);
+            const txt = document.getElementById("authenticCopiaCola").textContent;
+            if (!txt) return;
+            navigator.clipboard?.writeText(txt);
             notify("Código Pix Copia e Cola copiado!");
         }
 
         function registerCashPayment() {
+            const appt = state.appointments.find(a => a.id === state.activeChargeId);
+            if (!appt) return;
+            const amount = Number(document.getElementById("chargeAmountInput").value || appt.total || 0);
+            appt.total = Number.isFinite(amount) && amount >= 0 ? amount : Number(appt.total || 0);
+            persistState();
             finalizePaidAppointment("cash");
         }
 
         function finalizePaidAppointment(method) {
             const appt = state.appointments.find(a => a.id === state.activeChargeId);
             if (!appt) return;
-            const amount = Number(document.getElementById("chargeAmountInput").value || appt.total);
-
-            appt.total = amount;
             appt.status = "pago";
             appt.paymentMethod = method;
             persistState();
-            if (db) {
-                db.ref(`appointments/${appt.id}`).update({
-                    total: amount,
-                    status: "pago",
-                    paymentMethod: method
-                });
-            }
+            if (db) db.ref(`appointments/${appt.id}`).update({ status: "pago", paymentMethod: method });
 
             renderAppointmentsSections();
-            renderTomorrowRemindersBox();
             renderSelfClientProfileView();
             renderAdminDashboard();
             document.getElementById("afterPaymentCutPhotoBox").style.display = "block";
-            notify(method === "cash" ? "Pagamento em dinheiro registrado!" : "Pagamento Pix confirmado!");
+            notify(method === "cash" ? "Pagamento em dinheiro registrado!" : "Pix confirmado!");
         }
 
         async function previewNewCutPhoto(event) {
             const file = event.target.files?.[0];
             if (!file) return;
             try {
-                const compressed = await compressImageToDataUrl(file, 360, 0.76);
-                state.tempPhotoData = compressed;
+                state.tempPhotoData = await compressImageToDataUrl(file, 380, 0.76);
                 const img = document.getElementById("newCutPhotoPreview");
-                img.src = compressed;
+                img.src = state.tempPhotoData;
                 img.style.display = "block";
             } catch (err) {
-                notify("Não foi possível ler a foto do corte.");
+                notify("Erro ao carregar foto do corte.");
             }
         }
 
         function saveCutPhotoToClient() {
             const appt = state.appointments.find(a => a.id === state.activeChargeId);
-            if (!appt || !state.tempPhotoData) {
-                notify("Tire ou escolha uma foto primeiro.");
+            if (!appt) return;
+            if (!state.tempPhotoData) {
+                notify("Tire ou escolha uma foto do corte primeiro.");
                 return;
             }
-
-            const existingIdx = state.clientCuts.findIndex(
-                c => (c.clientName || "").trim().toLowerCase() === (appt.clientName || "").trim().toLowerCase() && c.barberId === appt.barberId
-            );
-
-            if (existingIdx >= 0) {
-                const prev = normalizeCutItem(state.clientCuts[existingIdx]);
-                const nextPhotos = [...prev.photos, state.tempPhotoData].slice(-4);
-                prev.photos = nextPhotos;
-                prev.photo = nextPhotos[0] || "";
-                prev.date = appt.date;
-                prev.itemsLabel = appt.itemsLabel;
-                prev.total = appt.total;
-                state.clientCuts[existingIdx] = prev;
-                persistState();
-                if (db && prev.id) db.ref(`clientCuts/${prev.id}`).set(prev);
-            } else {
-                const cutRecord = {
-                    id: "cut_" + Date.now(),
-                    clientName: appt.clientName,
-                    phone: appt.phone || "",
-                    barberId: appt.barberId,
-                    barberName: appt.barberName,
-                    itemsLabel: appt.itemsLabel,
-                    total: appt.total,
-                    date: appt.date,
-                    photos: [state.tempPhotoData],
-                    photo: state.tempPhotoData,
-                    video: ""
-                };
-                state.clientCuts.unshift(cutRecord);
-                persistState();
-                if (db) db.ref(`clientCuts/${cutRecord.id}`).set(cutRecord);
-            }
-
-            state.tempPhotoData = "";
+            const cutRecord = {
+                id: "cut_" + Date.now(),
+                clientName: appt.clientName,
+                phone: appt.phone || "",
+                barberId: appt.barberId,
+                barberName: appt.barberName,
+                itemsLabel: appt.itemsLabel,
+                total: appt.total,
+                date: appt.date,
+                photos: [state.tempPhotoData],
+                photo: state.tempPhotoData,
+                video: ""
+            };
+            state.clientCuts.unshift(cutRecord);
+            persistState();
+            if (db) db.ref(`clientCuts/${cutRecord.id}`).set(cutRecord);
             renderSelectedBarberDetailCard();
-            renderClientCutsHistory();
             renderBarberAreaClientCutsManager();
+            renderClientCutsHistory();
             renderSelfClientProfileView();
             renderAdminDashboard();
+            notify(`Foto salva no histórico de ${appt.clientName}!`);
             finishAndGoHome();
-            notify("Foto do corte salva!");
         }
 
         function finishAndGoHome() {
+            state.activeChargeId = null;
+            state.tempPhotoData = "";
             closeModal("chargeModal");
-            closeModal("barberAreaModal");
             renderHome();
         }
 
-        /* ==================== ADMIN (SENHA 6763) ==================== */
+        /* ==================== ADMIN (6763) & GESTÃO COMPLETA ==================== */
         function openAdminGate() {
-            if (state.sharedClientLinkActive) {
-                notify("Este link é exclusivo do cliente.");
-                return;
-            }
             document.getElementById("adminPassField").value = "";
             document.getElementById("adminPassModal").style.display = "flex";
         }
@@ -6753,7 +6943,7 @@
         function checkAdminPass() {
             const pass = document.getElementById("adminPassField").value.trim();
             if (pass !== ADMIN_PASSWORD) {
-                notify("Senha incorreta!");
+                notify("Senha de administração incorreta!");
                 return;
             }
             closeModal("adminPassModal");
@@ -6761,75 +6951,37 @@
             document.getElementById("adminDashboardModal").style.display = "flex";
         }
 
-        function getAllKnownClients() {
-            const map = new Map();
-
-            state.clientProfiles.forEach(p => {
-                const key = (p.name || "").trim().toLowerCase();
-                if (!key) return;
-                map.set(key, {
-                    id: p.id || "",
-                    key,
-                    name: p.name.trim(),
-                    phone: p.phone || "",
-                    photo: p.photo || "icon-192.png"
-                });
-            });
-
-            state.appointments.forEach(a => {
-                const key = (a.clientName || "").trim().toLowerCase();
-                if (!key) return;
-                if (!map.has(key)) {
-                    map.set(key, {
-                        id: "",
-                        key,
-                        name: a.clientName.trim(),
-                        phone: a.phone || "",
-                        photo: "icon-192.png"
-                    });
-                } else if (a.phone && !map.get(key).phone) {
-                    map.get(key).phone = a.phone;
-                }
-            });
-
-            state.clientCuts.forEach(c => {
-                const key = (c.clientName || "").trim().toLowerCase();
-                if (!key) return;
-                const firstPhoto = (Array.isArray(c.photos) && c.photos[0]) || c.photo || "icon-192.png";
-                if (!map.has(key)) {
-                    map.set(key, {
-                        id: "",
-                        key,
-                        name: c.clientName.trim(),
-                        phone: c.phone || "",
-                        photo: firstPhoto
-                    });
-                } else if (map.get(key).photo === "icon-192.png" && firstPhoto) {
-                    map.get(key).photo = firstPhoto;
-                }
-            });
-
-            return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-        }
-
         function renderAdminDashboard() {
-            const paidAppts = state.appointments.filter(a => a.status === "pago");
-            const totalRevenue = paidAppts.reduce((acc, a) => acc + Number(a.total || 0), 0);
+            const revenueChartEl = document.getElementById("adminRevenueChart");
+            const cutsChartEl = document.getElementById("adminCutsChart");
+            const barbersManagerEl = document.getElementById("adminBarbersManagerList");
+            const clientsEl = document.getElementById("adminClientsList");
+            const cutsManagerEl = document.getElementById("adminCutsManagerList");
+            const metricsEl = document.getElementById("adminMetricsContainer");
+            if (!revenueChartEl || !cutsChartEl || !barbersManagerEl || !clientsEl || !cutsManagerEl || !metricsEl) return;
 
-            const revByBarber = state.barbers.map(b => {
-                const bPaid = paidAppts.filter(a => a.barberId === b.id);
-                const amount = bPaid.reduce((s, a) => s + Number(a.total || 0), 0);
-                return { barber: b, amount, count: bPaid.length };
+            const stats = state.barbers.map(b => {
+                const paidAppts = state.appointments.filter(a => a.barberId === b.id && a.status === "pago");
+                const doneAppts = state.appointments.filter(a => a.barberId === b.id && (a.status === "pago" || a.status === "cortado"));
+                const earned = paidAppts.reduce((sum, a) => sum + Number(a.total || 0), 0);
+                const finishedCutsCount = state.clientCuts.filter(c => c.barberId === b.id).length;
+                const totalCutsActivity = Math.max(doneAppts.length, finishedCutsCount);
+                return {
+                    barber: normalizeBarber(b),
+                    earned,
+                    paidCount: paidAppts.length,
+                    totalCutsActivity
+                };
             });
 
-            const maxRev = Math.max(1, ...revByBarber.map(x => x.amount));
-            document.getElementById("adminRevenueChart").innerHTML = revByBarber.map(x => {
-                const pct = Math.round((x.amount / maxRev) * 100);
+            const maxEarned = Math.max(1, ...stats.map(s => s.earned));
+            revenueChartEl.innerHTML = stats.map(s => {
+                const pct = Math.round((s.earned / maxEarned) * 100);
                 return `
                     <div class="bar-chart-row">
                         <div class="bar-chart-label">
-                            <span><strong>${x.barber.name}</strong> (${x.barber.shopName || "Barbearia"} • ${x.count} pago(s))</span>
-                            <strong style="color:#e5b832;">R$ ${x.amount.toFixed(2).replace(".", ",")}</strong>
+                            <span><strong>${s.barber.name}</strong> (${s.barber.shopName}) • ${s.paidCount} pago(s)</span>
+                            <strong style="color:#e5b832;">R$ ${s.earned.toFixed(2).replace(".", ",")}</strong>
                         </div>
                         <div class="bar-chart-track">
                             <div class="bar-chart-fill" style="width:${pct}%;"></div>
@@ -6838,20 +6990,14 @@
                 `;
             }).join("");
 
-            const cutsByBarber = state.barbers.map(b => {
-                const cutsCount = state.clientCuts.filter(c => c.barberId === b.id).length;
-                const apptsCount = state.appointments.filter(a => a.barberId === b.id).length;
-                return { barber: b, totalActivity: cutsCount + apptsCount, cutsCount, apptsCount };
-            });
-
-            const maxAct = Math.max(1, ...cutsByBarber.map(x => x.totalActivity));
-            document.getElementById("adminCutsChart").innerHTML = cutsByBarber.map(x => {
-                const pct = Math.round((x.totalActivity / maxAct) * 100);
+            const maxCuts = Math.max(1, ...stats.map(s => s.totalCutsActivity));
+            cutsChartEl.innerHTML = stats.map(s => {
+                const pct = Math.round((s.totalCutsActivity / maxCuts) * 100);
                 return `
                     <div class="bar-chart-row">
                         <div class="bar-chart-label">
-                            <span><strong>${x.barber.name}</strong> (${x.cutsCount} corte(s) • ${x.apptsCount} agendamento(s))</span>
-                            <strong style="color:#e5b832;">${x.totalActivity}</strong>
+                            <span><strong>${s.barber.name}</strong> (${s.barber.shopName})</span>
+                            <strong style="color:#7df5b0;">${s.totalCutsActivity} corte(s)</strong>
                         </div>
                         <div class="bar-chart-track">
                             <div class="bar-chart-fill" style="width:${pct}%;"></div>
@@ -6860,80 +7006,94 @@
                 `;
             }).join("");
 
-            document.getElementById("adminBarbersManagerList").innerHTML = state.barbers.map((b, idx) => {
-                const nb = normalizeBarber(b);
+            barbersManagerEl.innerHTML = state.barbers.map((rawB, idx) => {
+                const b = normalizeBarber(rawB);
+                const link = buildExclusiveShopUrl(b.shopSlug || b.shopName);
+                const canDelete = idx > 0;
                 return `
-                    <div class="client-clickable-row" style="cursor:default;">
-                        <div style="display:flex; align-items:center; gap:9px;">
-                            <img src="${getBarberPhotoUrl(nb)}" alt="${nb.name}" class="saved-client-avatar" style="width:40px; height:40px;">
-                            <div>
-                                <strong>${nb.name}</strong> <span style="color:#f5d365;">• ${nb.shopName || "Barbearia"}</span>
-                                <div style="font-size:0.68rem; color:#bbb;">Senha: ${nb.password} • ${nb.phone || "Sem WhatsApp"}</div>
-                            </div>
-                        </div>
-                        <button type="button" class="btn-mini-edit" onclick="openAdminEditBarber(${idx})">Editar</button>
-                    </div>
-                `;
-            }).join("");
-
-            const clients = getAllKnownClients();
-            const clientsListEl = document.getElementById("adminClientsList");
-            if (!clients.length) {
-                clientsListEl.innerHTML = `<div style="font-size:0.76rem; color:#bbb;">Nenhum cliente cadastrado ainda.</div>`;
-            } else {
-                clientsListEl.innerHTML = clients.map(cl => {
-                    const cutsCount = state.clientCuts.filter(c => (c.clientName || "").trim().toLowerCase() === cl.key).length;
-                    const safeName = cl.name.replace(/'/g, "\\'");
-                    return `
-                        <div class="client-clickable-row" style="cursor:default;">
-                            <div style="display:flex; align-items:center; gap:9px; cursor:pointer; flex:1;" onclick="openAdminClientDetails('${safeName}')">
-                                <img class="saved-client-avatar" src="${cl.photo}" alt="${cl.name}">
+                    <div class="client-clickable-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <img src="${getBarberPhotoUrl(b)}" alt="${b.name}" class="saved-client-avatar" style="width:40px; height:40px; cursor:pointer;" onclick="openSinglePhotoZoom(this.src, '${b.name.replace(/'/g, "\\'")}')">
                                 <div>
-                                    <strong>${cl.name}</strong>
-                                    <div style="font-size:0.7rem; color:#bbb;">${cl.phone || "Sem telefone"} • ${cutsCount} corte(s)</div>
+                                    <strong>${b.name}</strong> <span style="color:#f5d365;">• ${b.shopName}</span>
+                                    <div style="font-size:0.68rem; color:#ccc;">${b.address || ""} • Senha: <strong>${b.password}</strong> • Tel: ${b.phone || "-"}</div>
                                 </div>
                             </div>
                             <div style="display:flex; gap:5px;">
-                                <button type="button" class="btn-mini-edit" onclick="openAdminEditClient('${safeName}')">Editar</button>
-                                <button type="button" class="btn-mini-del" onclick="deleteClientCompletely('${safeName}')">Apagar</button>
+                                <button type="button" class="btn-mini-edit" onclick="openAdminEditBarber(${idx})">✏️ Editar</button>
+                                ${canDelete ? `<button type="button" class="btn-mini-del" onclick="deleteBarberByIndex(${idx})">🗑️</button>` : ""}
+                            </div>
+                        </div>
+                        <div style="font-size:0.65rem; color:#8af7b8; word-break:break-all;">Link: ${link}</div>
+                    </div>
+                `;
+            }).join("");
+
+            const clientNamesSet = new Set();
+            state.appointments.forEach(a => { if (a.clientName) clientNamesSet.add(a.clientName.trim()); });
+            state.clientCuts.forEach(c => { if (c.clientName) clientNamesSet.add(c.clientName.trim()); });
+            state.clientProfiles.forEach(p => { if (p.name) clientNamesSet.add(p.name.trim()); });
+
+            const clientNames = Array.from(clientNamesSet);
+            if (!clientNames.length) {
+                clientsEl.innerHTML = `<div style="font-size:0.76rem; color:#bbb;">Nenhum cliente registrado ainda.</div>`;
+            } else {
+                clientsEl.innerHTML = clientNames.map(name => {
+                    const prof = state.clientProfiles.find(p => (p.name || "").trim().toLowerCase() === name.toLowerCase());
+                    const cutsCount = state.clientCuts.filter(c => (c.clientName || "").trim().toLowerCase() === name.toLowerCase()).length;
+                    const safeName = name.replace(/'/g, "\\'");
+                    const avatar = (prof && prof.photo) || "icon-192.png";
+                    return `
+                        <div class="client-clickable-row">
+                            <div style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;" onclick="openAdminClientDetails('${safeName}')">
+                                <img src="${avatar}" alt="${name}" class="saved-client-avatar" style="width:36px; height:36px;">
+                                <div>
+                                    <strong>${name}</strong>
+                                    <div style="font-size:0.68rem; color:#ccc;">${prof?.phone || "Sem telefone"} • ${cutsCount} corte(s)</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:5px;">
+                                <button type="button" class="btn-mini-edit" onclick="openAdminEditClient('${safeName}')">✏️ Editar</button>
+                                <button type="button" class="btn-mini-del" onclick="deleteClientCompletely('${safeName}')">🗑️ Apagar</button>
                             </div>
                         </div>
                     `;
                 }).join("");
             }
 
-            const cutsMgrEl = document.getElementById("adminCutsManagerList");
-            let cutsMgrHtml = "";
-            if (state.barberCuts.length) {
-                cutsMgrHtml += state.barberCuts.map(sc => `
-                    <div class="client-clickable-row" style="cursor:default;">
-                        <div>
-                            <strong>[Lista ${sc.barberName}] ${sc.title}</strong>
-                            <div style="font-size:0.68rem; color:#e5b832;">R$ ${Number(sc.price).toFixed(2).replace(".", ",")}</div>
-                        </div>
-                        <button type="button" class="btn-mini-del" onclick="deleteBarberShowcaseCut('${sc.id}')">Apagar</button>
-                    </div>
-                `).join("");
-            }
-            if (state.clientCuts.length) {
-                cutsMgrHtml += state.clientCuts.map(cc => `
-                    <div class="client-clickable-row" style="cursor:default;">
-                        <div>
-                            <strong>[Salvo ${cc.clientName}] ${cc.itemsLabel || "Corte"}</strong>
-                            <div style="font-size:0.68rem; color:#ccc;">Barbeiro: ${cc.barberName} • ${formatDateBr(cc.date)}</div>
-                        </div>
-                        <button type="button" class="btn-mini-del" onclick="deleteClientCutRecord('${cc.id}')">Apagar</button>
-                    </div>
-                `).join("");
-            }
-            cutsMgrEl.innerHTML = cutsMgrHtml || `<div style="font-size:0.74rem; color:#bbb;">Nenhum corte cadastrado.</div>`;
+            const allCutsItems = [
+                ...state.barberCuts.map(c => ({ ...c, _kind: "barberCut", _label: `${c.title} (${c.barberName || ""})` })),
+                ...state.clientCuts.map(c => ({ ...c, _kind: "clientCut", _label: `${c.itemsLabel || "Corte"} — ${c.clientName || ""} (${c.barberName || ""})` }))
+            ];
 
-            document.getElementById("adminMetricsContainer").innerHTML = `
+            if (!allCutsItems.length) {
+                cutsManagerEl.innerHTML = `<div style="font-size:0.74rem; color:#bbb;">Nenhum corte salvo no sistema.</div>`;
+            } else {
+                cutsManagerEl.innerHTML = allCutsItems.map(item => {
+                    const thumb = (Array.isArray(item.photos) && item.photos[0]) || item.photo || "icon-192.png";
+                    return `
+                        <div class="client-clickable-row">
+                            <div style="display:flex; align-items:center; gap:8px; flex:1;">
+                                <img src="${thumb}" alt="${item._label}" class="saved-client-avatar" style="width:36px; height:36px; border-radius:8px; cursor:pointer;" onclick="openSinglePhotoZoom(this.src, '${item._label.replace(/'/g, "\\'")}')">
+                                <strong style="font-size:0.74rem;">${item._label}</strong>
+                            </div>
+                            <button type="button" class="btn-mini-del" onclick="deleteEntireCutRecord('${item._kind}', '${item.id}')">🗑️ Apagar</button>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            const totalGeral = stats.reduce((sum, s) => sum + s.earned, 0);
+            const totalAgendamentos = state.appointments.length;
+            const totalCortesSalvos = state.clientCuts.length + state.barberCuts.length;
+
+            metricsEl.innerHTML = `
                 <div class="appt-item">
-                    <strong>Faturamento Total Confirmado:</strong> R$ ${totalRevenue.toFixed(2).replace(".", ",")}
-                </div>
-                <div class="appt-item">
-                    <strong>Clientes Cadastrados:</strong> ${clients.length} • <strong>Cortes Salvos:</strong> ${state.clientCuts.length}
+                    <strong>Resumo Geral do Sistema</strong>
+                    <div>Faturamento total pago: <strong style="color:#e5b832;">R$ ${totalGeral.toFixed(2).replace(".", ",")}</strong></div>
+                    <div>Agendamentos registrados: <strong>${totalAgendamentos}</strong></div>
+                    <div>Cortes com fotos/vídeos salvos: <strong>${totalCortesSalvos}</strong></div>
                 </div>
             `;
         }
@@ -6942,16 +7102,17 @@
             const b = normalizeBarber(state.barbers[idx]);
             if (!b) return;
             editingBarberIndex = idx;
-            editingBarberPhotoDraft = "";
+            editingBarberPhotoDraft = b.photo || "icon-192.png";
 
             document.getElementById("adminEditBarberShopName").value = b.shopName || "Barbearia";
-            document.getElementById("adminEditBarberName").value = b.name;
+            document.getElementById("adminEditBarberName").value = b.name || "";
             document.getElementById("adminEditBarberAddress").value = b.address || "";
             document.getElementById("adminEditBarberPhone").value = b.phone || "";
             document.getElementById("adminEditBarberPass").value = b.password || BARBER_DEFAULT_PASSWORD;
             document.getElementById("adminEditBarberPix").value = b.pixKey || "";
             document.getElementById("adminEditBarberPhotoPreview").src = getBarberPhotoUrl(b);
             document.getElementById("adminEditBarberPhotoInput").value = "";
+
             document.getElementById("adminEditBarberModal").style.display = "flex";
         }
 
@@ -6959,37 +7120,31 @@
             const file = event.target.files?.[0];
             if (!file) return;
             try {
-                editingBarberPhotoDraft = await compressImageToDataUrl(file, 360, 0.78);
+                editingBarberPhotoDraft = await compressImageToDataUrl(file, 360, 0.75);
                 document.getElementById("adminEditBarberPhotoPreview").src = editingBarberPhotoDraft;
-                notify("Nova foto carregada! Clique em Salvar Perfil.");
+                notify("Foto do barbeiro carregada!");
             } catch (err) {
-                notify("Não foi possível carregar a foto.");
+                notify("Erro ao carregar foto.");
             }
         }
 
         function saveAdminEditedBarber() {
             const b = normalizeBarber(state.barbers[editingBarberIndex]);
             if (!b) return;
+            const shopName = (document.getElementById("adminEditBarberShopName").value || "").trim() || "Barbearia";
+            const name = (document.getElementById("adminEditBarberName").value || "").trim() || b.name;
+            const address = (document.getElementById("adminEditBarberAddress").value || "").trim() || b.address;
+            const phone = (document.getElementById("adminEditBarberPhone").value || "").trim();
+            const password = (document.getElementById("adminEditBarberPass").value || "").trim() || BARBER_DEFAULT_PASSWORD;
+            const pixKey = (document.getElementById("adminEditBarberPix").value || "").trim();
 
-            const newShopName = document.getElementById("adminEditBarberShopName").value.trim() || "Barbearia";
-            const newName = document.getElementById("adminEditBarberName").value.trim();
-            const newAddress = document.getElementById("adminEditBarberAddress").value.trim();
-            const newPhone = document.getElementById("adminEditBarberPhone").value.trim();
-            const newPass = document.getElementById("adminEditBarberPass").value.trim();
-            const newPix = document.getElementById("adminEditBarberPix").value.trim();
-
-            if (!newName) {
-                notify("Digite o nome do barbeiro.");
-                return;
-            }
-
-            b.shopName = newShopName;
-            b.shopSlug = slugifyShopName(newShopName);
-            b.name = newName;
-            if (newAddress) b.address = newAddress;
-            b.phone = newPhone;
-            if (newPass) b.password = newPass;
-            b.pixKey = newPix;
+            b.shopName = shopName;
+            b.shopSlug = slugifyShopName(shopName);
+            b.name = name;
+            b.address = address;
+            b.phone = phone;
+            b.password = password;
+            b.pixKey = pixKey;
             if (editingBarberPhotoDraft) {
                 b.photo = editingBarberPhotoDraft;
                 b.photoUpdatedAt = Date.now();
@@ -6997,30 +7152,46 @@
             }
 
             state.barbers[editingBarberIndex] = b;
-            editingBarberPhotoDraft = "";
             persistState();
             syncBarbersArrayToFirebase();
-
-            closeModal("adminEditBarberModal");
             renderHome();
             renderPartnerQuickMatches();
             renderProfileBarberChooser();
             renderAdminDashboard();
-            notify(`Barbeiro ${b.name} atualizado!`);
+            closeModal("adminEditBarberModal");
+            notify(`Perfil de ${name} atualizado!`);
+        }
+
+        function deleteBarberByIndex(idx) {
+            if (idx <= 0 || idx >= state.barbers.length) return;
+            const removed = state.barbers[idx];
+            state.barbers.splice(idx, 1);
+            if (state.currentIndex >= state.barbers.length) {
+                state.currentIndex = 0;
+            }
+            persistState();
+            syncBarbersArrayToFirebase();
+            if (db && removed?.id) db.ref(`barbersById/${removed.id}`).remove().catch(() => {});
+            renderHome();
+            renderPartnerQuickMatches();
+            renderProfileBarberChooser();
+            renderAdminDashboard();
+            notify(`Barbeiro ${removed.name} removido!`);
         }
 
         function openAdminEditClient(clientName) {
-            const all = getAllKnownClients();
-            const cl = all.find(x => x.name.toLowerCase() === clientName.toLowerCase());
-            if (!cl) return;
+            const targetLower = clientName.trim().toLowerCase();
+            const prof = state.clientProfiles.find(p => (p.name || "").trim().toLowerCase() === targetLower);
+            const appt = state.appointments.find(a => (a.clientName || "").trim().toLowerCase() === targetLower);
 
-            editingClientOriginalName = cl.name;
-            editingClientPhotoDraft = "";
+            editingClientOriginalName = clientName;
+            editingClientPhotoDraft = (prof && prof.photo) || "icon-192.png";
 
-            document.getElementById("adminEditClientName").value = cl.name;
-            document.getElementById("adminEditClientPhone").value = cl.phone || "";
-            document.getElementById("adminEditClientPhotoPreview").src = cl.photo || "icon-192.png";
+            document.getElementById("adminEditClientName").value = (prof && prof.name) || clientName;
+            document.getElementById("adminEditClientPhone").value = (prof && prof.phone) || (appt && appt.phone) || "";
+            document.getElementById("adminEditClientPhotoPreview").src = editingClientPhotoDraft;
             document.getElementById("adminEditClientPhotoInput").value = "";
+
             document.getElementById("adminEditClientModal").style.display = "flex";
         }
 
@@ -7028,11 +7199,11 @@
             const file = event.target.files?.[0];
             if (!file) return;
             try {
-                editingClientPhotoDraft = await compressImageToDataUrl(file, 320, 0.76);
+                editingClientPhotoDraft = await compressImageToDataUrl(file, 260, 0.72);
                 document.getElementById("adminEditClientPhotoPreview").src = editingClientPhotoDraft;
                 notify("Nova foto do cliente carregada!");
             } catch (err) {
-                notify("Não foi possível carregar a foto.");
+                notify("Erro ao carregar foto.");
             }
         }
 
@@ -7045,52 +7216,46 @@
             }
 
             const oldLower = editingClientOriginalName.trim().toLowerCase();
-            const all = getAllKnownClients();
-            const existingClient = all.find(x => x.name.toLowerCase() === oldLower);
-            const finalPhoto = editingClientPhotoDraft || (existingClient ? existingClient.photo : "icon-192.png");
-
-            const profIdx = state.clientProfiles.findIndex(p => (p.name || "").trim().toLowerCase() === oldLower);
-            const profObj = {
-                id: profIdx >= 0 && state.clientProfiles[profIdx].id ? state.clientProfiles[profIdx].id : ("cprof_" + Date.now()),
-                name: newName,
-                phone: newPhone,
-                photo: finalPhoto,
-                barberId: profIdx >= 0 && state.clientProfiles[profIdx].barberId ? state.clientProfiles[profIdx].barberId : (currentBarber()?.id || ""),
-                updatedAt: new Date().toISOString()
-            };
-
-            if (profIdx >= 0) state.clientProfiles[profIdx] = profObj;
-            else state.clientProfiles.unshift(profObj);
-
-            state.clientCuts.forEach(c => {
-                if ((c.clientName || "").trim().toLowerCase() === oldLower) {
-                    c.clientName = newName;
-                    c.phone = newPhone;
-                    if (db && c.id) db.ref(`clientCuts/${c.id}`).update({ clientName: newName, phone: newPhone });
-                }
-            });
+            let prof = state.clientProfiles.find(p => (p.name || "").trim().toLowerCase() === oldLower);
+            if (!prof) {
+                prof = {
+                    id: "cprof_" + Date.now(),
+                    name: newName,
+                    phone: newPhone,
+                    photo: editingClientPhotoDraft || "icon-192.png",
+                    updatedAt: new Date().toISOString()
+                };
+                state.clientProfiles.unshift(prof);
+            } else {
+                prof.name = newName;
+                prof.phone = newPhone;
+                if (editingClientPhotoDraft) prof.photo = editingClientPhotoDraft;
+                prof.updatedAt = new Date().toISOString();
+            }
 
             state.appointments.forEach(a => {
                 if ((a.clientName || "").trim().toLowerCase() === oldLower) {
                     a.clientName = newName;
                     a.phone = newPhone;
-                    if (db && a.id) db.ref(`appointments/${a.id}`).update({ clientName: newName, phone: newPhone });
                 }
             });
 
-            if (state.activeClientName && state.activeClientName.trim().toLowerCase() === oldLower) {
+            state.clientCuts.forEach(c => {
+                if ((c.clientName || "").trim().toLowerCase() === oldLower) {
+                    c.clientName = newName;
+                }
+            });
+
+            if (state.activeClientName.trim().toLowerCase() === oldLower) {
                 state.activeClientName = newName;
             }
 
-            editingClientPhotoDraft = "";
             persistState();
-            if (db) db.ref(`clientProfiles/${profObj.id}`).set(profObj);
+            if (db && prof.id) db.ref(`clientProfiles/${prof.id}`).set(prof);
 
             closeModal("adminEditClientModal");
-            renderBarberClientsAndAppointments();
             renderAppointmentsSections();
-            renderTomorrowRemindersBox();
-            renderClientCutsHistory();
+            renderBarberClientsAndAppointments();
             renderSelfClientProfileView();
             renderAdminDashboard();
             notify(`Cliente ${newName} atualizado!`);
@@ -7102,70 +7267,60 @@
             const removedProfs = state.clientProfiles.filter(p => (p.name || "").trim().toLowerCase() === targetLower);
             state.clientProfiles = state.clientProfiles.filter(p => (p.name || "").trim().toLowerCase() !== targetLower);
 
-            const removedCuts = state.clientCuts.filter(c => (c.clientName || "").trim().toLowerCase() === targetLower);
-            state.clientCuts = state.clientCuts.filter(c => (c.clientName || "").trim().toLowerCase() !== targetLower);
-
             const removedAppts = state.appointments.filter(a => (a.clientName || "").trim().toLowerCase() === targetLower);
             state.appointments = state.appointments.filter(a => (a.clientName || "").trim().toLowerCase() !== targetLower);
 
-            if (state.activeClientName && state.activeClientName.trim().toLowerCase() === targetLower) {
+            const removedCuts = state.clientCuts.filter(c => (c.clientName || "").trim().toLowerCase() === targetLower);
+            state.clientCuts = state.clientCuts.filter(c => (c.clientName || "").trim().toLowerCase() !== targetLower);
+
+            if (state.activeClientName.trim().toLowerCase() === targetLower) {
                 state.activeClientName = "";
                 state.clientRegCompletedOnDevice = false;
             }
 
             persistState();
-
             if (db) {
                 removedProfs.forEach(p => { if (p.id) db.ref(`clientProfiles/${p.id}`).remove(); });
-                removedCuts.forEach(c => { if (c.id) db.ref(`clientCuts/${c.id}`).remove(); });
                 removedAppts.forEach(a => { if (a.id) db.ref(`appointments/${a.id}`).remove(); });
+                removedCuts.forEach(c => { if (c.id) db.ref(`clientCuts/${c.id}`).remove(); });
             }
 
-            refreshClientRegistrationVisibility();
-            renderBarberClientsAndAppointments();
             renderAppointmentsSections();
-            renderTomorrowRemindersBox();
-            renderClientCutsHistory();
+            renderBarberClientsAndAppointments();
             renderSelfClientProfileView();
             renderAdminDashboard();
-            notify(`Cliente "${clientName}" apagado!`);
+            notify(`Cliente ${clientName} apagado!`);
         }
 
         function openAdminClientDetails(clientName) {
-            const targetLower = clientName.trim().toLowerCase();
-            const cuts = state.clientCuts.filter(c => (c.clientName || "").trim().toLowerCase() === targetLower);
-            const appts = state.appointments.filter(a => (a.clientName || "").trim().toLowerCase() === targetLower);
-            const phone = cuts[0]?.phone || appts[0]?.phone || "Não informado";
-
-            document.getElementById("adminClientDetailTitle").textContent = `✂️ ${clientName}`;
-            document.getElementById("adminClientDetailSubtitle").textContent =
-                `Telefone: ${phone} • Cortes salvos: ${cuts.length} • Agendamentos: ${appts.length}`;
+            const cuts = state.clientCuts.filter(
+                c => (c.clientName || "").trim().toLowerCase() === clientName.trim().toLowerCase()
+            );
+            document.getElementById("adminClientDetailTitle").textContent = `✂️ Cortes de ${clientName}`;
+            document.getElementById("adminClientDetailSubtitle").textContent = `${cuts.length} registro(s) encontrado(s)`;
 
             const body = document.getElementById("adminClientDetailBody");
             if (!cuts.length) {
-                body.innerHTML = `<div class="appt-item">Este cliente ainda não possui fotos de cortes salvas.</div>`;
+                body.innerHTML = `<div class="appt-item">Nenhuma foto de corte salva para este cliente.</div>`;
             } else {
                 body.innerHTML = "";
                 cuts.forEach(c => {
                     const photos = (Array.isArray(c.photos) && c.photos.length ? c.photos : (c.photo ? [c.photo] : [])).slice(0, 4);
-                    const div = document.createElement("div");
-                    div.className = "appt-item";
-                    div.innerHTML = `
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <strong>${c.itemsLabel || "Corte"}</strong>
-                            <span style="color:#e5b832; font-weight:700;">R$ ${Number(c.total || 0).toFixed(2).replace(".", ",")}</span>
-                        </div>
-                        <div style="color:#ccc; font-size:0.72rem; margin-top:2px;">Data: ${formatDateBr(c.date)} • Barbeiro: ${c.barberName}</div>
-                        ${buildFourPhotosAndMiddleVideoHtml(photos, c.video || "", false, c.itemsLabel || "Corte")}
+                    const card = document.createElement("div");
+                    card.className = "appt-item";
+                    card.innerHTML = `
+                        <strong>${c.itemsLabel}</strong> • R$ ${Number(c.total || 0).toFixed(2).replace(".", ",")}<br>
+                        <small style="color:#ccc;">Barbeiro: ${c.barberName} • ${formatDateBr(c.date)} às ${c.time || ""}</small>
                     `;
-                    div.querySelectorAll(".four-photos-side-col img").forEach((imgEl, idx) => {
-                        imgEl.onclick = () => openSinglePhotoZoom(imgEl.src, `${c.itemsLabel || "Corte"} (${idx + 1})`);
-                    });
-                    body.appendChild(div);
+                    const clusterHolder = document.createElement("div");
+                    clusterHolder.innerHTML = buildFourPhotosAndMiddleFolderHtml(photos, c.video || "", "adm_cut_" + c.id);
+                    bindClusterInteractions(clusterHolder, photos, c.video || "", c.itemsLabel || "Corte");
+                    card.appendChild(clusterHolder);
+                    body.appendChild(card);
                 });
             }
-
             document.getElementById("adminClientDetailsModal").style.display = "flex";
+            bindAllTenSecondVideos();
         }
 
         function closeModal(id) {
@@ -7178,8 +7333,10 @@
             renderHome();
             renderPartnerQuickMatches();
             renderProfileBarberChooser();
+            renderAdminDashboard();
             subscribeFirebase();
             refreshClientLocation(false);
+            openFirstAccessGuide(false);
         });
     </script>
 </body>
