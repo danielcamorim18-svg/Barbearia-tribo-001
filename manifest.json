@@ -1,13 +1,14 @@
 {
-  "name": "Barbearia Tribo",
-  "short_name": "Tribo",
-  "description": "Agendamento, combos, pagamentos Pix/dinheiro e gestão da Barbearia Tribo.",
+  "name": "Na Régua",
+  "short_name": "Na Régua",
+  "description": "Plataforma de barbearias Na Régua: agendamento, fotos e vídeos de até 10s, mapa até 10km, rotas no Waze e Google Maps e gestão de barbeiros.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#141414",
+  "background_color": "#0e0e0e",
   "theme_color": "#d4af37",
+  "lang": "pt-BR",
   "icons": [
     {
       "src": "icon-192.png",
